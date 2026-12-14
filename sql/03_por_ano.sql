@@ -2,8 +2,9 @@
 -- Junta os reajustes de cada ano (há anos com dois: 2011, 2020 e 2023)
 -- multiplicando os fatores. A inflação de cada reajuste é a dos meses em que
 -- o valor antigo valeu, então os meses cobertos variam: em 2024, por exemplo,
--- são só mai a dez/2023, porque o reajuste de mai/2023 já cobriu jan a abr. Ganho real do ano = produto dos fatores
--- nominais / produto das inflações de cada janela - 1.
+-- são só mai a dez/2023, porque o reajuste de mai/2023 já cobriu jan a abr.
+-- Ganho real do ano = produto dos fatores nominais / produto das inflações
+-- de cada janela - 1.
 -- Classificação pelo INPC (índice da regra de reajuste): "ganho" acima de
 -- +0,05%, "perda" abaixo de -0,05% e "reposição" no meio (arredondamento).
 WITH reaj AS (

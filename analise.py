@@ -315,8 +315,10 @@ def calcular_numeros(r):
         f"para {t['teste_media_b']}% em 2015-2024 (diferença de {t['teste_diferenca']} pontos). "
         f"Num teste de permutação, que embaralha os 20 anos entre as duas décadas "
         f"{t['teste_permutacoes']} vezes, uma diferença desse tamanho ou maior só apareceu por "
-        f"acaso em {t['teste_p_pct']}% das vezes (p = {t['teste_p']}). Com só 10 anos de cada lado, "
-        f"o teste mostra que a queda dificilmente é acaso, mas não diz a causa.")
+        f"acaso em {t['teste_p_pct']}% das vezes (p unilateral = {t['teste_p']}; bilateral = "
+        f"{t['teste_p_bilateral']}). As décadas foram escolhidas olhando a série e anos vizinhos não "
+        f"são independentes, então o p-valor é otimista; o teste indica que a queda dificilmente é "
+        f"acaso, mas não diz a causa.")
     return t, conclusoes
 
 
@@ -325,19 +327,24 @@ def teste_decadas(ano, permutacoes=100_000):
 
     Se a década não fizesse diferença, trocar os anos de lado ao acaso daria diferenças
     tão grandes quanto a observada com frequência. O p-valor é a fração das trocas
-    com diferença igual ou maior (teste unilateral). Semente fixa para repetir o resultado.
+    com diferença igual ou maior (teste unilateral). O bilateral conta as trocas com
+    diferença, em valor absoluto, igual ou maior. Semente fixa para repetir o resultado.
     """
     a = ano[(ano["ano"] >= 2005) & (ano["ano"] <= 2014)]["ganho_real_inpc_pct"].to_numpy()
     b = ano[(ano["ano"] >= 2015) & (ano["ano"] <= 2024)]["ganho_real_inpc_pct"].to_numpy()
     observada = a.mean() - b.mean()
     juntos = np.concatenate([a, b])
     rng = np.random.default_rng(42)
-    maiores = 0
+    maiores = extremos = 0
     for _ in range(permutacoes):
         rng.shuffle(juntos)
-        if juntos[:len(a)].mean() - juntos[len(a):].mean() >= observada - 1e-12:
+        dif = juntos[:len(a)].mean() - juntos[len(a):].mean()
+        if dif >= observada - 1e-12:
             maiores += 1
+        if abs(dif) >= abs(observada) - 1e-12:
+            extremos += 1
     p = (maiores + 1) / (permutacoes + 1)
+    p_bilateral = (extremos + 1) / (permutacoes + 1)
     return {
         "teste_media_a": br(a.mean(), 1),
         "teste_media_b": br(b.mean(), 1),
@@ -345,6 +352,7 @@ def teste_decadas(ano, permutacoes=100_000):
         "teste_permutacoes": br(permutacoes, 0),
         "teste_p": br(p, 4),
         "teste_p_pct": br(p * 100, 2),
+        "teste_p_bilateral": br(p_bilateral, 4),
     }
 
 

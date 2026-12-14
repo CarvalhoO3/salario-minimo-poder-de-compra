@@ -549,7 +549,7 @@ SELECT ano, mes AS mes_partida,
        salario * (SELECT idx_ipca FROM base ORDER BY mes DESC LIMIT 1)
                / idx_ipca AS partida_real_ipca
 FROM partida WHERE ordem = 1;</code></pre></dd></div>
-        <div><dt>Estatística</dt><dd>O ganho real médio por ano caiu de 5,4% em 2005-2014 para 1,0% em 2015-2024. Num teste de permutação (os 20 anos embaralhados entre as duas décadas 100.000 vezes), uma diferença desse tamanho ou maior só apareceu por acaso em 0,26% das vezes (p = 0,0026). Mostra que a queda dificilmente é acaso, sem dizer a causa.</dd></div>
+        <div><dt>Estatística</dt><dd>O ganho real médio por ano caiu de 5,4% em 2005-2014 para 1,0% em 2015-2024. Num teste de permutação (os 20 anos embaralhados entre as duas décadas 100.000 vezes), uma diferença desse tamanho ou maior só apareceu por acaso em 0,26% das vezes (p unilateral = 0,0026; bilateral = 0,0052). As décadas foram escolhidas olhando a série e anos vizinhos não são independentes, então o p-valor é otimista. Indica que a queda dificilmente é acaso, sem dizer a causa.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/salario-minimo-poder-de-compra">Ver o código no GitHub</a>

@@ -482,7 +482,7 @@ SELECT ano, mes AS mes_partida,
        salario * (SELECT idx_ipca FROM base ORDER BY mes DESC LIMIT 1)
                / idx_ipca AS partida_real_ipca
 FROM partida WHERE ordem = 1;</code></pre></dd></div>
-        <div><dt>Estatística</dt><dd>O ganho real médio por ano caiu de $teste_media_a% em 2005-2014 para $teste_media_b% em 2015-2024. Num teste de permutação (os 20 anos embaralhados entre as duas décadas $teste_permutacoes vezes), uma diferença desse tamanho ou maior só apareceu por acaso em $teste_p_pct% das vezes (p = $teste_p). Mostra que a queda dificilmente é acaso, sem dizer a causa.</dd></div>
+        <div><dt>Estatística</dt><dd>O ganho real médio por ano caiu de $teste_media_a% em 2005-2014 para $teste_media_b% em 2015-2024. Num teste de permutação (os 20 anos embaralhados entre as duas décadas $teste_permutacoes vezes), uma diferença desse tamanho ou maior só apareceu por acaso em $teste_p_pct% das vezes (p unilateral = $teste_p; bilateral = $teste_p_bilateral). As décadas foram escolhidas olhando a série e anos vizinhos não são independentes, então o p-valor é otimista. Indica que a queda dificilmente é acaso, sem dizer a causa.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/salario-minimo-poder-de-compra">Ver o código no GitHub</a>

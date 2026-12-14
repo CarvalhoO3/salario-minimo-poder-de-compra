@@ -7,7 +7,7 @@ Português | [English](README.en.md)
 ## Resultado em 30 segundos
 
 - Em out/2026 o salário mínimo (R$ 1.621,00) compra **2,97 vezes** o que comprava em jul/1994: ganho real de 197% pelo IPCA.
-- De 1994 a 2026 foram 24 anos com ganho real, 6 com perda e 3 que só repuseram a inflação. O ganho médio por ano caiu de 5,4% (2005-2014) para 1,0% (2015-2024), diferença que um teste de permutação aponta como difícil de ser acaso (p = 0,0026).
+- De 1994 a 2026 foram 24 anos com ganho real, 6 com perda e 3 que só repuseram a inflação. O ganho médio por ano caiu de 5,4% (2005-2014) para 1,0% (2015-2024), diferença que um teste de permutação aponta como difícil de ser acaso (p = 0,0026 unilateral, 0,0052 bilateral).
 - Dentro do ano o valor fica parado e a inflação segue: de 2010 a 2025 o salário chegou a dezembro valendo em média 5,0% menos do que em janeiro.
 
 **[Ver o painel](https://carvalhoo3.github.io/salario-minimo-poder-de-compra/painel.html)**
@@ -19,7 +19,7 @@ Português | [English](README.en.md)
 Análise de dados históricos. Não é recomendação de investimento.
 
 - Para quem organiza o orçamento da casa com base no salário mínimo: o valor é o mesmo de janeiro a dezembro, mas o poder de compra cai mês a mês. Nos 13 ciclos de janeiro a dezembro desde 2010, o salário chegou ao fim do ano valendo em média 5,0% menos do que no começo (cerca de R$ 81 por mês sobre o valor de hoje). Na hora de planejar os gastos fixos, ajuda contar com o poder de compra do fim do ano.
-- Para empresas com folha, benefícios ou contratos ligados ao salário mínimo: o reajuste sai em janeiro e, nos últimos 3 anos, ficou entre 6,8% e 7,5%. A regra atual soma o INPC de 12 meses até novembro com o crescimento do PIB de dois anos antes, com limites para o ganho real de 2025 a 2030 (veja "Regra de reajuste" abaixo). Dá para estimar o custo do ano seguinte assim que o INPC de novembro sai.
+- Para empresas com folha, benefícios ou contratos ligados ao salário mínimo: o reajuste sai em janeiro e, nos últimos 3 anos, ficou entre 6,8% e 7,5%. A regra atual soma o INPC de 12 meses até novembro com o crescimento do PIB de dois anos antes, com limites para o ganho real de 2025 a 2030 (veja "Regra de reajuste" abaixo). O crescimento do PIB de dois anos antes já é conhecido bem antes do reajuste; com ele e o INPC de novembro, dá para estimar o custo do ano seguinte, respeitando o piso e o teto do ganho real.
 
 ## Perguntas
 
@@ -40,7 +40,7 @@ Números gerados pelo `analise.py` (também em `resultados/conclusoes.md` e `res
 4. Por décadas de reajustes, o ganho real somado foi de +48% em 1995-2004, +68% em 2005-2014 e +10% em 2015-2024. Últimos anos: 2024: +5,6% (aumento de 7,0% contra INPC de 1,3% em 8 meses); 2025: +2,6% (aumento de 7,5% contra INPC de 4,8% em 12 meses); 2026: +2,8% (aumento de 6,8% contra INPC de 3,9% em 12 meses).
 5. Entre um reajuste e outro o salário perde poder de compra mês a mês. Nos 22 ciclos de 12 meses (os que começaram com os reajustes de 1995 a 2025), o valor real no último mês antes do reajuste ficou, em média, 5,8% abaixo do valor do primeiro mês (pelo IPCA). Sobre o salário de hoje, isso dá cerca de R$ 94 a menos por mês no fim do ciclo. A maior perda foi no ciclo de 1995 (13,8%). Só nos 13 ciclos de janeiro a dezembro (de 2010 a 2025), a perda média foi de 5,0% (cerca de R$ 81 sobre o salário de hoje), variando de 2,5% a 8,9%. No ciclo atual, de jan/2026 a out/2026, a perda já é de 3,6%.
 6. Em reais de out/2026, o salário mínimo médio de 1995 valia R$ 605 (37% do valor de hoje) e o de 2000 valia R$ 693 (43% do valor de hoje).
-7. Teste estatístico: o ganho real médio por ano caiu de 5,4% em 2005-2014 para 1,0% em 2015-2024 (diferença de 4,4 pontos). Num teste de permutação, que embaralha os 20 anos entre as duas décadas 100.000 vezes, uma diferença desse tamanho ou maior só apareceu por acaso em 0,26% das vezes (p = 0,0026). Com só 10 anos de cada lado, o teste mostra que a queda dificilmente é acaso, mas não diz a causa.
+7. Teste estatístico: o ganho real médio por ano caiu de 5,4% em 2005-2014 para 1,0% em 2015-2024 (diferença de 4,4 pontos). Num teste de permutação, que embaralha os 20 anos entre as duas décadas 100.000 vezes, uma diferença desse tamanho ou maior só apareceu por acaso em 0,26% das vezes (p unilateral = 0,0026; bilateral = 0,0052). As décadas foram escolhidas olhando a série e anos vizinhos não são independentes, então o p-valor é otimista; o teste indica que a queda dificilmente é acaso, mas não diz a causa.
 <!-- CONCLUSOES:FIM -->
 
 ![Ganho real de cada ano de reajuste](graficos/ganho_real_por_ano.png)
@@ -121,9 +121,13 @@ O ganho real somado foi de +68% em 2005-2014 e de +10% em 2015-2024. Para saber 
 
 1. calcula a média de cada década: 5,4% ao ano em 2005-2014 e 1,0% em 2015-2024 (diferença de 4,4 pontos);
 2. embaralha os 20 anos entre as duas décadas 100.000 vezes, como se a década não importasse, e mede a diferença a cada vez;
-3. conta em quantas vezes a diferença ficou igual ou maior que a real: 0,26% (p = 0,0026).
+3. conta em quantas vezes a queda ficou igual ou maior que a real: 0,26% (p = 0,0026). Esse é o teste unilateral, que só pergunta se 2005-2014 foi maior. Contando diferenças grandes para qualquer lado (teste bilateral), p = 0,0052.
 
-Em português simples: se a década não fizesse diferença, seria muito raro ver uma queda desse tamanho. O teste não diz o motivo (regra de reajuste, PIB fraco, inflação), e com 10 anos de cada lado ele mostra só que a diferença dificilmente é sorte. Os números ficam em `resultados/numeros.json` (chaves `teste_*`).
+Em português simples: se a década não fizesse diferença, seria muito raro ver uma queda desse tamanho. Três cuidados:
+
+- As duas décadas foram escolhidas depois de olhar a série, o que favorece achar diferença.
+- Anos vizinhos não são independentes (a regra de reajuste vale por vários anos seguidos), e o teste supõe que são. Por isso o p-valor real é maior que o calculado.
+- O teste não diz o motivo (regra de reajuste, PIB fraco, inflação). Com 10 anos de cada lado, ele indica só que a diferença dificilmente é sorte. Os números ficam em `resultados/numeros.json` (chaves `teste_*`).
 
 ## Cuidados nas contas
 
