@@ -1,0 +1,10 @@
+# séries baixadas do Banco Central e o banco SQLite montado a partir delas
+dados/
+*.sqlite
+__pycache__/
+.venv/
+linkedin.txt
+linkedin-imagem.png
+prints-v2/
+.playwright-mcp/
+DESIGN-REGISTRO.md

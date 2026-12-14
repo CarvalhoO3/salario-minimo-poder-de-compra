@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poder de compra do salário mínimo desde o real | Luan Carvalho</title>
+<meta name="description" content="Painel com o salário mínimo de jul/1994 a out/2026 corrigido pela inflação: ganho real desde qualquer ano, cada reajuste contra o INPC e a perda entre um reajuste e outro.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: a régua do ano de partida, que move o ponto amarelo
+   no serrote e recalcula o ganho real. */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --marca-texto: #F2C230;
+  --repos: #7D8696;
+  --perda: #B8432F;
+  --perda-texto: #9A3422;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --heroi: clamp(3.5rem, 2.4rem + 5vw, 6.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só nas colunas da tabela (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 56rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 18ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 54ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Assinatura: régua do ano de partida + serrote */
+.partida { margin: 2.25rem 0 0; padding: clamp(1rem, 0.75rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.partida-grade { display: grid; gap: 1.5rem 2.5rem; }
+@media (min-width: 62rem) { .partida-grade { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+.partida h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1rem; }
+.regua { display: grid; gap: 0.35rem; margin-bottom: 0.9rem; }
+.regua label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.regua-linha { display: flex; align-items: center; gap: 0.75rem; }
+.regua output { min-width: 3.4ch; font-size: 1.375rem; font-weight: 750; letter-spacing: -0.02em; }
+input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--cobalto); cursor: pointer; background: transparent; }
+.rotulo-mini { margin: 0 0 0.35rem; font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.atalhos { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 1rem; }
+#indice-partida { margin-bottom: 1.25rem; }
+.heroi { padding: 1rem 0 0; border-top: 1px solid var(--linha); }
+.heroi-num { display: block; font-size: var(--heroi); font-weight: 780; letter-spacing: -0.055em; line-height: 0.95; }
+.heroi-num small { font-size: 0.3em; letter-spacing: -0.01em; font-weight: 650; margin-left: 0.15em; }
+.heroi-num.muda { animation: piscar 600ms var(--saida); }
+@keyframes piscar { from { color: var(--cobalto); } to { color: var(--tinta); } }
+.heroi-frase { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; max-width: 40ch; }
+.heroi-nota { margin: 0.6rem 0 0; font-size: var(--mini); color: var(--grafite); max-width: 44ch; }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0 1rem; margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 30ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao > *, .feito dd, .partida-grade > * { min-width: 0; }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.5rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.85rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+
+/* Gráficos em SVG desenhados no navegador */
+.grafico { position: relative; width: 100%; min-height: 15rem; touch-action: pan-y; }
+.grafico svg { display: block; width: 100%; overflow: visible; }
+.grafico svg:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 4px; }
+.grafico text { font-family: var(--fonte); font-size: 12px; fill: var(--grafite); }
+.grafico .rotulo-forte { fill: var(--tinta); font-weight: 700; }
+.grafico .grade { stroke: var(--linha); stroke-width: 1; }
+.grafico .zero { stroke: var(--tinta); stroke-width: 1.25; }
+.grafico .linha-antes { fill: none; stroke: var(--repos); stroke-width: 1.5; }
+.grafico .linha-depois { fill: none; stroke: var(--cobalto); stroke-width: 2; stroke-linejoin: round; }
+.grafico .area { fill: var(--cobalto); opacity: 0.08; }
+.grafico .nivel { stroke: var(--tinta); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.grafico .ponto-partida { fill: var(--marca-texto); stroke: var(--tinta); stroke-width: 2; }
+.grafico .ponto-fim { fill: var(--tinta); }
+.grafico .cursor { stroke: var(--tinta); stroke-width: 1; opacity: 0; transition: opacity 120ms; }
+.grafico .cursor-ponto { fill: var(--folha); stroke: var(--tinta); stroke-width: 2; opacity: 0; transition: opacity 120ms; }
+.grafico.mirando .cursor, .grafico.mirando .cursor-ponto { opacity: 1; }
+.grafico .barra-ganho { fill: var(--cobalto); }
+.grafico .barra-perda { fill: var(--perda); }
+.grafico .barra-repos { fill: var(--repos); }
+.grafico .barra-curso { fill: url(#listras); stroke: var(--repos); stroke-width: 1; }
+.grafico .barra-ativa { stroke: var(--tinta); stroke-width: 2; }
+.grafico .media { stroke: var(--tinta); stroke-width: 2; stroke-dasharray: 6 4; }
+.cresce { transform-box: fill-box; animation: crescer 640ms var(--saida) both; }
+@keyframes crescer { from { transform: scaleY(0); } to { transform: none; } }
+.desenha { animation: tracar 1100ms var(--saida) both; }
+@keyframes tracar { from { stroke-dashoffset: var(--comp); } to { stroke-dashoffset: 0; } }
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0.75rem 0 0; padding: 0; list-style: none; font-size: var(--mini); color: var(--grafite); }
+.legenda li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda li[hidden] { display: none; }
+.legenda i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda i.tracejado { width: 1.1rem; height: 0; border-top: 2px dashed var(--tinta); border-radius: 0; }
+.legenda i.redondo { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--marca-texto); box-shadow: inset 0 0 0 2px var(--tinta); }
+.legenda i.listrado { background: repeating-linear-gradient(135deg, var(--papel-2) 0 3px, var(--repos) 3px 4.5px); box-shadow: inset 0 0 0 1px var(--repos); }
+.dica-teclado { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; white-space: nowrap; }
+td.neg { color: var(--perda-texto); font-weight: 650; }
+tbody tr:hover { background: var(--papel); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* O que observar */
+.observar { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: obs; }
+.observar li { position: relative; padding: 1.1rem 0 1.1rem 2.6rem; border-top: 1px solid var(--linha); counter-increment: obs; }
+.observar li:last-child { border-bottom: 1px solid var(--linha); }
+.observar li::before { content: counter(obs); position: absolute; left: 0; top: 1.05rem; width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--marca-texto); font-weight: 750; font-size: var(--pequeno); }
+.observar strong { display: block; margin-bottom: 0.25rem; }
+.observar p { margin: 0; color: var(--grafite); }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+pre { margin: 0.75rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: var(--papel); border-radius: var(--raio); font-size: 0.8125rem; line-height: 1.5; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.aviso { margin: 1.25rem 0 0; padding: 0.85rem 1rem; border-left: 4px solid var(--marca-texto); background: var(--folha); font-size: var(--pequeno); max-width: none; }
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .regua, .atalhos, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#reajustes">Reajustes</a></li>
+      <li class="nav-secao"><a href="#ciclos">Dentro do ano</a></li>
+      <li class="nav-secao"><a href="#tabela">Tabela</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/salario-minimo-poder-de-compra">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Análise de dados · Banco Central (SGS) · jul/1994 a out/2026</p>
+    <h1 id="titulo">Quanto o salário mínimo ganhou de poder de compra desde o real</h1>
+    <p class="lide">Descontada a inflação, o salário mínimo de out/2026 (R$ 1.621,00) <span class="grifo">compra 2,97 vezes o de jul/1994</span>, um ganho real de 197% pelo IPCA. O ganho não veio igual todo ano: foram 24 anos com ganho real, 6 com perda e 3 que só repuseram a inflação.</p>
+
+    <div class="partida" role="group" aria-labelledby="partida-titulo">
+      <div class="partida-grade">
+        <div>
+          <h2 id="partida-titulo">Escolha o ano de partida</h2>
+          <div class="so-com-js">
+            <div class="regua">
+              <label for="ano-partida">Ano de partida (primeiro mês do ano)</label>
+              <div class="regua-linha">
+                <input type="range" id="ano-partida" min="1994" max="2026" step="1" value="1994" aria-describedby="heroi-frase">
+                <output id="ano-saida" for="ano-partida">1994</output>
+              </div>
+            </div>
+            <p class="rotulo-mini" id="atalhos-rotulo">Atalhos</p>
+            <div class="atalhos" role="group" aria-labelledby="atalhos-rotulo">
+              <button type="button" class="chip" data-ano="1994" aria-pressed="true">1994</button>
+              <button type="button" class="chip" data-ano="2000" aria-pressed="false">2000</button>
+              <button type="button" class="chip" data-ano="2010" aria-pressed="false">2010</button>
+              <button type="button" class="chip" data-ano="2020" aria-pressed="false">2020</button>
+            </div>
+            <p class="rotulo-mini" id="indice-rotulo">Corrigir pela inflação do</p>
+            <fieldset class="alternar" id="indice-partida" aria-labelledby="indice-rotulo">
+              <legend>Índice de inflação usado na correção</legend>
+              <button type="button" class="chip" data-indice="ipca" aria-pressed="true">IPCA (oficial)</button>
+              <button type="button" class="chip" data-indice="inpc" aria-pressed="false">INPC (o da regra)</button>
+            </fieldset>
+          </div>
+          <div class="heroi" aria-live="polite">
+            <span class="heroi-num" id="heroi-num">2,97<small>vezes</small></span>
+            <p class="heroi-frase" id="heroi-frase">O salário de out/2026 (R$ 1.621,00) compra 2,97 vezes o de jul/1994 (R$ 64,79, ou R$ 545,15 em preços de out/2026 pelo IPCA). Ganho real de 197%.</p>
+            <p class="heroi-nota" id="heroi-nota">No mesmo período, o IPCA acumulou 741%.</p>
+          </div>
+        </div>
+        <div>
+          <p class="painel-titulo so-com-js" id="serrote-titulo">Salário mínimo de cada mês, em reais de out/2026<span id="serrote-sub">Corrigido pelo IPCA. Passe o mouse, toque ou use as setas do teclado no gráfico.</span></p>
+          <div class="grafico so-com-js" id="graf-serrote"></div>
+          <ul class="legenda so-com-js">
+            <li><i class="redondo"></i>ponto de partida</li>
+            <li><i class="tracejado"></i>nível da partida, em reais de hoje</li>
+            <li><i style="background: var(--cobalto)"></i>depois da partida</li>
+            <li><i style="background: var(--repos)"></i>antes da partida</li>
+          </ul>
+          <img class="reserva-img" src="graficos/valor_real_mensal.png" alt="Salário mínimo de cada mês em reais de out/2026, corrigido pelo IPCA, de jul/1994 a out/2026: sobe a cada reajuste e cai mês a mês com a inflação." loading="lazy">
+          <details class="ver-tabela">
+            <summary>Ver o valor de cada ano em tabela</summary>
+            <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Salário de cada ano em reais de hoje, com rolagem">
+              <table class="ordenavel" id="tab-anual">
+                <caption class="so-leitor">Salário mínimo médio de cada ano em reais de out/2026 (IPCA). Use os botões do cabeçalho para ordenar.</caption>
+                <thead><tr>
+                  <th scope="col"><button type="button">Ano<span class="seta" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="num"><button type="button">Valor no fim do ano<span class="seta" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="num"><button type="button">Média em reais de hoje<span class="seta" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="num"><button type="button">% do valor de hoje<span class="seta" aria-hidden="true"></span></button></th>
+                </tr></thead>
+                <tbody>
+<tr><td class="" data-v="1994">1994</td><td class="num" data-v="70.0">R$ 70,00</td><td class="num" data-v="545.9">R$ 546</td><td class="num" data-v="33.7">34%</td></tr>
+<tr><td class="" data-v="1995">1995</td><td class="num" data-v="100.0">R$ 100,00</td><td class="num" data-v="604.88">R$ 605</td><td class="num" data-v="37.3">37%</td></tr>
+<tr><td class="" data-v="1996">1996</td><td class="num" data-v="112.0">R$ 112,00</td><td class="num" data-v="629.72">R$ 630</td><td class="num" data-v="38.8">39%</td></tr>
+<tr><td class="" data-v="1997">1997</td><td class="num" data-v="120.0">R$ 120,00</td><td class="num" data-v="640.06">R$ 640</td><td class="num" data-v="39.5">40%</td></tr>
+<tr><td class="" data-v="1998">1998</td><td class="num" data-v="130.0">R$ 130,00</td><td class="num" data-v="669.67">R$ 670</td><td class="num" data-v="41.3">41%</td></tr>
+<tr><td class="" data-v="1999">1999</td><td class="num" data-v="136.0">R$ 136,00</td><td class="num" data-v="675.77">R$ 676</td><td class="num" data-v="41.7">42%</td></tr>
+<tr><td class="" data-v="2000">2000</td><td class="num" data-v="151.0">R$ 151,00</td><td class="num" data-v="693.48">R$ 693</td><td class="num" data-v="42.8">43%</td></tr>
+<tr><td class="" data-v="2001">2001</td><td class="num" data-v="180.0">R$ 180,00</td><td class="num" data-v="761.13">R$ 761</td><td class="num" data-v="47.0">47%</td></tr>
+<tr><td class="" data-v="2002">2002</td><td class="num" data-v="200.0">R$ 200,00</td><td class="num" data-v="792.93">R$ 793</td><td class="num" data-v="48.9">49%</td></tr>
+<tr><td class="" data-v="2003">2003</td><td class="num" data-v="240.0">R$ 240,00</td><td class="num" data-v="814.4">R$ 814</td><td class="num" data-v="50.2">50%</td></tr>
+<tr><td class="" data-v="2004">2004</td><td class="num" data-v="260.0">R$ 260,00</td><td class="num" data-v="842.04">R$ 842</td><td class="num" data-v="51.9">52%</td></tr>
+<tr><td class="" data-v="2005">2005</td><td class="num" data-v="300.0">R$ 300,00</td><td class="num" data-v="891.25">R$ 891</td><td class="num" data-v="55.0">55%</td></tr>
+<tr><td class="" data-v="2006">2006</td><td class="num" data-v="350.0">R$ 350,00</td><td class="num" data-v="1007.48">R$ 1.007</td><td class="num" data-v="62.2">62%</td></tr>
+<tr><td class="" data-v="2007">2007</td><td class="num" data-v="380.0">R$ 380,00</td><td class="num" data-v="1072.99">R$ 1.073</td><td class="num" data-v="66.2">66%</td></tr>
+<tr><td class="" data-v="2008">2008</td><td class="num" data-v="415.0">R$ 415,00</td><td class="num" data-v="1115.36">R$ 1.115</td><td class="num" data-v="68.8">69%</td></tr>
+<tr><td class="" data-v="2009">2009</td><td class="num" data-v="465.0">R$ 465,00</td><td class="num" data-v="1197.69">R$ 1.198</td><td class="num" data-v="73.9">74%</td></tr>
+<tr><td class="" data-v="2010">2010</td><td class="num" data-v="510.0">R$ 510,00</td><td class="num" data-v="1262.19">R$ 1.262</td><td class="num" data-v="77.9">78%</td></tr>
+<tr><td class="" data-v="2011">2011</td><td class="num" data-v="545.0">R$ 545,00</td><td class="num" data-v="1262.96">R$ 1.263</td><td class="num" data-v="77.9">78%</td></tr>
+<tr><td class="" data-v="2012">2012</td><td class="num" data-v="622.0">R$ 622,00</td><td class="num" data-v="1369.64">R$ 1.370</td><td class="num" data-v="84.5">84%</td></tr>
+<tr><td class="" data-v="2013">2013</td><td class="num" data-v="678.0">R$ 678,00</td><td class="num" data-v="1405.65">R$ 1.406</td><td class="num" data-v="86.7">87%</td></tr>
+<tr><td class="" data-v="2014">2014</td><td class="num" data-v="724.0">R$ 724,00</td><td class="num" data-v="1411.78">R$ 1.412</td><td class="num" data-v="87.1">87%</td></tr>
+<tr><td class="" data-v="2015">2015</td><td class="num" data-v="788.0">R$ 788,00</td><td class="num" data-v="1409.88">R$ 1.410</td><td class="num" data-v="87.0">87%</td></tr>
+<tr><td class="" data-v="2016">2016</td><td class="num" data-v="880.0">R$ 880,00</td><td class="num" data-v="1447.33">R$ 1.447</td><td class="num" data-v="89.3">89%</td></tr>
+<tr><td class="" data-v="2017">2017</td><td class="num" data-v="937.0">R$ 937,00</td><td class="num" data-v="1489.47">R$ 1.489</td><td class="num" data-v="91.9">92%</td></tr>
+<tr><td class="" data-v="2018">2018</td><td class="num" data-v="954.0">R$ 954,00</td><td class="num" data-v="1463.04">R$ 1.463</td><td class="num" data-v="90.3">90%</td></tr>
+<tr><td class="" data-v="2019">2019</td><td class="num" data-v="998.0">R$ 998,00</td><td class="num" data-v="1475.34">R$ 1.475</td><td class="num" data-v="91.0">91%</td></tr>
+<tr><td class="" data-v="2020">2020</td><td class="num" data-v="1045.0">R$ 1.045,00</td><td class="num" data-v="1496.16">R$ 1.496</td><td class="num" data-v="92.3">92%</td></tr>
+<tr><td class="" data-v="2021">2021</td><td class="num" data-v="1100.0">R$ 1.100,00</td><td class="num" data-v="1455.9">R$ 1.456</td><td class="num" data-v="89.8">90%</td></tr>
+<tr><td class="" data-v="2022">2022</td><td class="num" data-v="1212.0">R$ 1.212,00</td><td class="num" data-v="1466.94">R$ 1.467</td><td class="num" data-v="90.5">90%</td></tr>
+<tr><td class="" data-v="2023">2023</td><td class="num" data-v="1320.0">R$ 1.320,00</td><td class="num" data-v="1520.32">R$ 1.520</td><td class="num" data-v="93.8">94%</td></tr>
+<tr><td class="" data-v="2024">2024</td><td class="num" data-v="1412.0">R$ 1.412,00</td><td class="num" data-v="1565.48">R$ 1.565</td><td class="num" data-v="96.6">97%</td></tr>
+<tr><td class="" data-v="2025">2025</td><td class="num" data-v="1518.0">R$ 1.518,00</td><td class="num" data-v="1602.55">R$ 1.603</td><td class="num" data-v="98.9">99%</td></tr>
+<tr><td class="" data-v="2026">2026</td><td class="num" data-v="1621.0">R$ 1.621,00</td><td class="num" data-v="1643.2">R$ 1.643</td><td class="num" data-v="101.4">101%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores do período">
+      <li><span class="ind-rotulo">Desde jul/1994</span><span class="ind-valor">2,97<small>vezes</small></span><span class="ind-contexto">Ganho real de 197%. O valor nominal subiu 25,0 vezes e o IPCA acumulou 741%.</span></li>
+      <li><span class="ind-rotulo">Desde jan/2000</span><span class="ind-valor">2,47<small>vezes</small></span><span class="ind-contexto">Ganho real de 147%, com IPCA acumulado de 382%. Um ponto de partida sem o efeito da troca de moeda.</span></li>
+      <li><span class="ind-rotulo">Anos com ganho real</span><span class="ind-valor">24<small>de 33</small></span><span class="ind-contexto">6 anos com perda e 3 que só repuseram o INPC do período.</span></li>
+      <li><span class="ind-rotulo">Perda dentro do ano</span><span class="ind-valor">5,0<small>%</small></span><span class="ind-contexto">Média de 13 anos (2010 a 2025) entre janeiro e dezembro, cerca de R$ 81 por mês sobre o salário de hoje.</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="reajustes" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">Cada reajuste repôs a inflação?</h2>
+      <p class="resposta">Na maioria dos anos, sim, e com sobra: <strong>24 de 33 anos</strong> tiveram ganho real. O maior foi em 1995 (+22,6%) e o pior resultado, em 1996 (-5,3%).</p>
+      <p class="apoio">Somando os anos, o ganho real foi de +48% em 1995-2004, +68% em 2005-2014 e +10% em 2015-2024. Os anos com perda foram 1994, 1996, 1997, 2011, 2017, 2018.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="indice-anos">
+          <legend>Inflação usada no ganho de cada ano</legend>
+          <button type="button" class="chip" data-indice="inpc" aria-pressed="true">Contra o INPC</button>
+          <button type="button" class="chip" data-indice="ipca" aria-pressed="false">Contra o IPCA</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="anos-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-anos"></div>
+      <ul class="legenda so-com-js">
+        <li><i style="background: var(--cobalto)"></i>ganho real</li>
+        <li><i style="background: var(--repos)"></i>só repôs a inflação (entre -0,05% e +0,05%)</li>
+        <li><i style="background: var(--perda)"></i>perda real</li>
+      </ul>
+      <img class="reserva-img" src="graficos/ganho_real_por_ano.png" alt="Ganho real de cada ano de reajuste descontado o INPC, de 1994 a 2026: 24 anos com ganho, 6 com perda e 3 só com reposição." loading="lazy">
+      <p class="nota-tabela">A inflação de cada ano é a dos meses em que o valor anterior valeu. 1994 compara só o reajuste de set/1994; 2026 vai até out/2026.</p>
+    </div>
+  </section>
+
+  <section class="secao" id="ciclos" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s2">Quanto o salário perde entre um reajuste e outro?</h2>
+      <p class="resposta">O valor fica parado e a inflação corre. Desde 2010, com reajuste todo janeiro, o salário chegou a dezembro valendo em média <strong>5,0% menos</strong> do que em janeiro, cerca de R$ 81 por mês sobre o valor de hoje.</p>
+      <p class="apoio">A perda nesses 13 anos variou de 2,5% a 8,9%. No ciclo atual, de jan/2026 a out/2026, já é de 3,6%.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-ciclos">
+          <legend>Ciclos mostrados</legend>
+          <button type="button" class="chip" data-visao="2010" aria-pressed="true">Desde 2010</button>
+          <button type="button" class="chip" data-visao="todos" aria-pressed="false">Todos desde 1994</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="ciclos-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-ciclos"></div>
+      <ul class="legenda so-com-js" id="ciclos-legenda">
+        <li><i style="background: var(--perda)"></i>perda do primeiro ao último mês do valor</li>
+        <li><i class="listrado"></i>ciclo ainda em curso</li>
+        <li class="so-2010"><i class="tracejado"></i>média dos ciclos de janeiro a dezembro, 2010 a 2025: 5,0%</li>
+      </ul>
+      <img class="reserva-img" src="graficos/perda_entre_reajustes.png" alt="Perda de poder de compra entre um reajuste e o seguinte, pelo IPCA, nos ciclos desde 2010: média de 5,0%." loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="tabela" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Ferramenta</span>
+      <h2 id="s3">Os 36 reajustes, um a um</h2>
+      <p class="resposta">Cada mudança de valor desde jul/1994, com o aumento e a inflação dos meses em que o valor antigo valeu.</p>
+      <p class="apoio so-com-js">Toque no nome de uma coluna para ordenar. Ordene por "Ganho real" para ver primeiro os reajustes que ficaram abaixo da inflação.</p>
+    </div>
+    <div class="painel">
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Reajustes do salário mínimo, com rolagem">
+        <table class="ordenavel" id="tab-reajustes">
+          <caption class="so-leitor">Os 36 reajustes do salário mínimo desde jul/1994. Use os botões do cabeçalho para ordenar.</caption>
+          <thead><tr>
+            <th scope="col"><button type="button">Mês<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Valor antigo<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Valor novo<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Meses no valor antigo<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Aumento<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">INPC do período<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Ganho real (INPC)<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Ganho real (IPCA)<span class="seta" aria-hidden="true"></span></button></th>
+          </tr></thead>
+          <tbody>
+<tr><td class="" data-v="1994-09">set/1994</td><td class="num" data-v="64.79">R$ 64,79</td><td class="num" data-v="70.0">R$ 70,00</td><td class="num" data-v="2">2</td><td class="num" data-v="8.04">8,04%</td><td class="num" data-v="9.74">9,74%</td><td class="num neg" data-v="-1.55">-1,55%</td><td class="num neg" data-v="-0.72">-0,72%</td></tr>
+<tr><td class="" data-v="1995-05">mai/1995</td><td class="num" data-v="70.0">R$ 70,00</td><td class="num" data-v="100.0">R$ 100,00</td><td class="num" data-v="8">8</td><td class="num" data-v="42.86">42,86%</td><td class="num" data-v="16.5">16,50%</td><td class="num " data-v="22.62">+22,62%</td><td class="num " data-v="22.7">+22,70%</td></tr>
+<tr><td class="" data-v="1996-05">mai/1996</td><td class="num" data-v="100.0">R$ 100,00</td><td class="num" data-v="112.0">R$ 112,00</td><td class="num" data-v="12">12</td><td class="num" data-v="12.0">12,00%</td><td class="num" data-v="18.22">18,22%</td><td class="num neg" data-v="-5.26">-5,26%</td><td class="num neg" data-v="-6.02">-6,02%</td></tr>
+<tr><td class="" data-v="1997-05">mai/1997</td><td class="num" data-v="112.0">R$ 112,00</td><td class="num" data-v="120.0">R$ 120,00</td><td class="num" data-v="12">12</td><td class="num" data-v="7.14">7,14%</td><td class="num" data-v="8.2">8,20%</td><td class="num neg" data-v="-0.98">-0,98%</td><td class="num neg" data-v="-1.32">-1,32%</td></tr>
+<tr><td class="" data-v="1998-05">mai/1998</td><td class="num" data-v="120.0">R$ 120,00</td><td class="num" data-v="130.0">R$ 130,00</td><td class="num" data-v="12">12</td><td class="num" data-v="8.33">8,33%</td><td class="num" data-v="4.12">4,12%</td><td class="num " data-v="4.04">+4,04%</td><td class="num " data-v="4.31">+4,31%</td></tr>
+<tr><td class="" data-v="1999-05">mai/1999</td><td class="num" data-v="130.0">R$ 130,00</td><td class="num" data-v="136.0">R$ 136,00</td><td class="num" data-v="12">12</td><td class="num" data-v="4.62">4,62%</td><td class="num" data-v="3.88">3,88%</td><td class="num " data-v="0.71">+0,71%</td><td class="num " data-v="1.23">+1,23%</td></tr>
+<tr><td class="" data-v="2000-04">abr/2000</td><td class="num" data-v="136.0">R$ 136,00</td><td class="num" data-v="151.0">R$ 151,00</td><td class="num" data-v="11">11</td><td class="num" data-v="11.03">11,03%</td><td class="num" data-v="5.35">5,35%</td><td class="num " data-v="5.39">+5,39%</td><td class="num " data-v="4.42">+4,42%</td></tr>
+<tr><td class="" data-v="2001-04">abr/2001</td><td class="num" data-v="151.0">R$ 151,00</td><td class="num" data-v="180.0">R$ 180,00</td><td class="num" data-v="12">12</td><td class="num" data-v="19.21">19,21%</td><td class="num" data-v="6.27">6,27%</td><td class="num " data-v="12.17">+12,17%</td><td class="num " data-v="11.99">+11,99%</td></tr>
+<tr><td class="" data-v="2002-04">abr/2002</td><td class="num" data-v="180.0">R$ 180,00</td><td class="num" data-v="200.0">R$ 200,00</td><td class="num" data-v="12">12</td><td class="num" data-v="11.11">11,11%</td><td class="num" data-v="9.72">9,72%</td><td class="num " data-v="1.26">+1,26%</td><td class="num " data-v="3.12">+3,12%</td></tr>
+<tr><td class="" data-v="2003-04">abr/2003</td><td class="num" data-v="200.0">R$ 200,00</td><td class="num" data-v="240.0">R$ 240,00</td><td class="num" data-v="12">12</td><td class="num" data-v="20.0">20,00%</td><td class="num" data-v="18.54">18,54%</td><td class="num " data-v="1.23">+1,23%</td><td class="num " data-v="2.94">+2,94%</td></tr>
+<tr><td class="" data-v="2004-05">mai/2004</td><td class="num" data-v="240.0">R$ 240,00</td><td class="num" data-v="260.0">R$ 260,00</td><td class="num" data-v="13">13</td><td class="num" data-v="8.33">8,33%</td><td class="num" data-v="7.06">7,06%</td><td class="num " data-v="1.19">+1,19%</td><td class="num " data-v="1.93">+1,93%</td></tr>
+<tr><td class="" data-v="2005-05">mai/2005</td><td class="num" data-v="260.0">R$ 260,00</td><td class="num" data-v="300.0">R$ 300,00</td><td class="num" data-v="12">12</td><td class="num" data-v="15.38">15,38%</td><td class="num" data-v="6.61">6,61%</td><td class="num " data-v="8.23">+8,23%</td><td class="num " data-v="6.77">+6,77%</td></tr>
+<tr><td class="" data-v="2006-04">abr/2006</td><td class="num" data-v="300.0">R$ 300,00</td><td class="num" data-v="350.0">R$ 350,00</td><td class="num" data-v="11">11</td><td class="num" data-v="16.67">16,67%</td><td class="num" data-v="3.21">3,21%</td><td class="num " data-v="13.04">+13,04%</td><td class="num " data-v="11.73">+11,73%</td></tr>
+<tr><td class="" data-v="2007-04">abr/2007</td><td class="num" data-v="350.0">R$ 350,00</td><td class="num" data-v="380.0">R$ 380,00</td><td class="num" data-v="12">12</td><td class="num" data-v="8.57">8,57%</td><td class="num" data-v="3.3">3,30%</td><td class="num " data-v="5.11">+5,11%</td><td class="num " data-v="5.45">+5,45%</td></tr>
+<tr><td class="" data-v="2008-03">mar/2008</td><td class="num" data-v="380.0">R$ 380,00</td><td class="num" data-v="415.0">R$ 415,00</td><td class="num" data-v="11">11</td><td class="num" data-v="9.21">9,21%</td><td class="num" data-v="4.97">4,97%</td><td class="num " data-v="4.04">+4,04%</td><td class="num " data-v="4.78">+4,78%</td></tr>
+<tr><td class="" data-v="2009-02">fev/2009</td><td class="num" data-v="415.0">R$ 415,00</td><td class="num" data-v="465.0">R$ 465,00</td><td class="num" data-v="11">11</td><td class="num" data-v="12.05">12,05%</td><td class="num" data-v="5.92">5,92%</td><td class="num " data-v="5.79">+5,79%</td><td class="num " data-v="6.39">+6,39%</td></tr>
+<tr><td class="" data-v="2010-01">jan/2010</td><td class="num" data-v="465.0">R$ 465,00</td><td class="num" data-v="510.0">R$ 510,00</td><td class="num" data-v="11">11</td><td class="num" data-v="9.68">9,68%</td><td class="num" data-v="3.45">3,45%</td><td class="num " data-v="6.02">+6,02%</td><td class="num " data-v="5.65">+5,65%</td></tr>
+<tr><td class="" data-v="2011-01">jan/2011</td><td class="num" data-v="510.0">R$ 510,00</td><td class="num" data-v="540.0">R$ 540,00</td><td class="num" data-v="12">12</td><td class="num" data-v="5.88">5,88%</td><td class="num" data-v="6.47">6,47%</td><td class="num neg" data-v="-0.55">-0,55%</td><td class="num " data-v="-0.03">-0,03%</td></tr>
+<tr><td class="" data-v="2011-03">mar/2011</td><td class="num" data-v="540.0">R$ 540,00</td><td class="num" data-v="545.0">R$ 545,00</td><td class="num" data-v="2">2</td><td class="num" data-v="0.93">0,93%</td><td class="num" data-v="1.49">1,49%</td><td class="num neg" data-v="-0.55">-0,55%</td><td class="num neg" data-v="-0.7">-0,70%</td></tr>
+<tr><td class="" data-v="2012-01">jan/2012</td><td class="num" data-v="545.0">R$ 545,00</td><td class="num" data-v="622.0">R$ 622,00</td><td class="num" data-v="10">10</td><td class="num" data-v="14.13">14,13%</td><td class="num" data-v="4.53">4,53%</td><td class="num " data-v="9.19">+9,19%</td><td class="num " data-v="8.91">+8,91%</td></tr>
+<tr><td class="" data-v="2013-01">jan/2013</td><td class="num" data-v="622.0">R$ 622,00</td><td class="num" data-v="678.0">R$ 678,00</td><td class="num" data-v="12">12</td><td class="num" data-v="9.0">9,00%</td><td class="num" data-v="6.2">6,20%</td><td class="num " data-v="2.64">+2,64%</td><td class="num " data-v="2.99">+2,99%</td></tr>
+<tr><td class="" data-v="2014-01">jan/2014</td><td class="num" data-v="678.0">R$ 678,00</td><td class="num" data-v="724.0">R$ 724,00</td><td class="num" data-v="12">12</td><td class="num" data-v="6.78">6,78%</td><td class="num" data-v="5.56">5,56%</td><td class="num " data-v="1.16">+1,16%</td><td class="num " data-v="0.83">+0,83%</td></tr>
+<tr><td class="" data-v="2015-01">jan/2015</td><td class="num" data-v="724.0">R$ 724,00</td><td class="num" data-v="788.0">R$ 788,00</td><td class="num" data-v="12">12</td><td class="num" data-v="8.84">8,84%</td><td class="num" data-v="6.23">6,23%</td><td class="num " data-v="2.46">+2,46%</td><td class="num " data-v="2.29">+2,29%</td></tr>
+<tr><td class="" data-v="2016-01">jan/2016</td><td class="num" data-v="788.0">R$ 788,00</td><td class="num" data-v="880.0">R$ 880,00</td><td class="num" data-v="12">12</td><td class="num" data-v="11.68">11,68%</td><td class="num" data-v="11.28">11,28%</td><td class="num " data-v="0.36">+0,36%</td><td class="num " data-v="0.91">+0,91%</td></tr>
+<tr><td class="" data-v="2017-01">jan/2017</td><td class="num" data-v="880.0">R$ 880,00</td><td class="num" data-v="937.0">R$ 937,00</td><td class="num" data-v="12">12</td><td class="num" data-v="6.48">6,48%</td><td class="num" data-v="6.58">6,58%</td><td class="num neg" data-v="-0.1">-0,10%</td><td class="num " data-v="0.18">+0,18%</td></tr>
+<tr><td class="" data-v="2018-01">jan/2018</td><td class="num" data-v="937.0">R$ 937,00</td><td class="num" data-v="954.0">R$ 954,00</td><td class="num" data-v="12">12</td><td class="num" data-v="1.81">1,81%</td><td class="num" data-v="2.07">2,07%</td><td class="num neg" data-v="-0.25">-0,25%</td><td class="num neg" data-v="-1.1">-1,10%</td></tr>
+<tr><td class="" data-v="2019-01">jan/2019</td><td class="num" data-v="954.0">R$ 954,00</td><td class="num" data-v="998.0">R$ 998,00</td><td class="num" data-v="12">12</td><td class="num" data-v="4.61">4,61%</td><td class="num" data-v="3.43">3,43%</td><td class="num " data-v="1.14">+1,14%</td><td class="num " data-v="0.84">+0,84%</td></tr>
+<tr><td class="" data-v="2020-01">jan/2020</td><td class="num" data-v="998.0">R$ 998,00</td><td class="num" data-v="1039.0">R$ 1.039,00</td><td class="num" data-v="12">12</td><td class="num" data-v="4.11">4,11%</td><td class="num" data-v="4.48">4,48%</td><td class="num neg" data-v="-0.36">-0,36%</td><td class="num neg" data-v="-0.19">-0,19%</td></tr>
+<tr><td class="" data-v="2020-02">fev/2020</td><td class="num" data-v="1039.0">R$ 1.039,00</td><td class="num" data-v="1045.0">R$ 1.045,00</td><td class="num" data-v="1">1</td><td class="num" data-v="0.58">0,58%</td><td class="num" data-v="0.19">0,19%</td><td class="num " data-v="0.39">+0,39%</td><td class="num " data-v="0.37">+0,37%</td></tr>
+<tr><td class="" data-v="2021-01">jan/2021</td><td class="num" data-v="1045.0">R$ 1.045,00</td><td class="num" data-v="1100.0">R$ 1.100,00</td><td class="num" data-v="11">11</td><td class="num" data-v="5.26">5,26%</td><td class="num" data-v="5.25">5,25%</td><td class="num " data-v="0.02">+0,02%</td><td class="num " data-v="0.93">+0,93%</td></tr>
+<tr><td class="" data-v="2022-01">jan/2022</td><td class="num" data-v="1100.0">R$ 1.100,00</td><td class="num" data-v="1212.0">R$ 1.212,00</td><td class="num" data-v="12">12</td><td class="num" data-v="10.18">10,18%</td><td class="num" data-v="10.16">10,16%</td><td class="num " data-v="0.02">+0,02%</td><td class="num " data-v="0.11">+0,11%</td></tr>
+<tr><td class="" data-v="2023-01">jan/2023</td><td class="num" data-v="1212.0">R$ 1.212,00</td><td class="num" data-v="1302.0">R$ 1.302,00</td><td class="num" data-v="12">12</td><td class="num" data-v="7.43">7,43%</td><td class="num" data-v="5.93">5,93%</td><td class="num " data-v="1.41">+1,41%</td><td class="num " data-v="1.55">+1,55%</td></tr>
+<tr><td class="" data-v="2023-05">mai/2023</td><td class="num" data-v="1302.0">R$ 1.302,00</td><td class="num" data-v="1320.0">R$ 1.320,00</td><td class="num" data-v="4">4</td><td class="num" data-v="1.38">1,38%</td><td class="num" data-v="2.42">2,42%</td><td class="num neg" data-v="-1.01">-1,01%</td><td class="num neg" data-v="-1.3">-1,30%</td></tr>
+<tr><td class="" data-v="2024-01">jan/2024</td><td class="num" data-v="1320.0">R$ 1.320,00</td><td class="num" data-v="1412.0">R$ 1.412,00</td><td class="num" data-v="8">8</td><td class="num" data-v="6.97">6,97%</td><td class="num" data-v="1.26">1,26%</td><td class="num " data-v="5.64">+5,64%</td><td class="num " data-v="5.02">+5,02%</td></tr>
+<tr><td class="" data-v="2025-01">jan/2025</td><td class="num" data-v="1412.0">R$ 1.412,00</td><td class="num" data-v="1518.0">R$ 1.518,00</td><td class="num" data-v="12">12</td><td class="num" data-v="7.51">7,51%</td><td class="num" data-v="4.77">4,77%</td><td class="num " data-v="2.61">+2,61%</td><td class="num " data-v="2.55">+2,55%</td></tr>
+<tr><td class="" data-v="2026-01">jan/2026</td><td class="num" data-v="1518.0">R$ 1.518,00</td><td class="num" data-v="1621.0">R$ 1.621,00</td><td class="num" data-v="12">12</td><td class="num" data-v="6.79">6,79%</td><td class="num" data-v="3.9">3,90%</td><td class="num " data-v="2.78">+2,78%</td><td class="num " data-v="2.42">+2,42%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="nota-tabela">Em vermelho, os reajustes que ficaram abaixo da inflação do período. Em 2011, 2020 e 2023 houve dois reajustes no ano.</p>
+    </div>
+  </section>
+
+  <section class="secao" id="observar" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Recomendação</span>
+      <h2 id="s4">O que observar no orçamento</h2>
+      <p class="apoio">Usos práticos dos números acima para quem planeja gastos ou custos ligados ao salário mínimo.</p>
+    </div>
+    <div>
+      <ol class="observar">
+        <li><strong>Na casa: planejar pelo poder de compra de dezembro, não pelo de janeiro.</strong><p>O valor em reais é o mesmo o ano todo, mas de 2010 a 2025 ele chegou ao fim do ano valendo em média 5,0% menos, cerca de R$ 81 por mês sobre o salário de hoje. Gastos fixos que sobem com a inflação pesam mais no fim do ano.</p></li>
+        <li><strong>Na empresa: estimar o custo do ano seguinte assim que sai o INPC de novembro.</strong><p>Folha, benefícios e contratos ligados ao salário mínimo mudam em janeiro. Nos últimos 3 anos o reajuste ficou entre 6,8% e 7,5%. A regra atual soma o INPC de 12 meses até novembro com o crescimento do PIB de dois anos antes, com limites para o ganho real de 2025 a 2030.</p></li>
+      </ol>
+      <p class="aviso">Análise de dados históricos, não é recomendação de investimento. Os números são descritos por ano, sem comparar regras nem atribuir resultados a governos.</p>
+    </div>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s5">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL que o analise.py roda num banco SQLite.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd>Banco Central do Brasil, <a href="https://www3.bcb.gov.br/sgspub/">Sistema Gerenciador de Séries Temporais (SGS)</a>: série 1619 (salário mínimo), 433 (IPCA mensal) e 188 (INPC mensal). O IPCA e o INPC são calculados pelo IBGE.</dd></div>
+        <div><dt>Licença</dt><dd>Séries do SGS publicadas no <a href="https://dadosabertos.bcb.gov.br">Portal de Dados Abertos do BC</a> com a licença ODbL; vale também os <a href="https://www.bcb.gov.br/acessoinformacao/politicaprivacidade">Termos de Uso do BC</a>, que permitem reprodução citando a fonte. Para os índices do IBGE, o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a> garante reuso livre dos dados abertos federais.</dd></div>
+        <div><dt>Período</dt><dd>jul/1994 (primeiro mês do real) a out/2026, o último mês com IPCA e INPC publicados: 388 meses e 36 reajustes.</dd></div>
+        <div><dt>Dois índices</dt><dd>O ganho acumulado e os valores "em reais de hoje" usam o IPCA, a inflação oficial. O ganho de cada reajuste usa o INPC, o índice da regra de reajuste. Os dois aparecem na tabela e nos botões de troca.</dd></div>
+        <div><dt>Cuidados</dt><dd>Em jul/1994 o salário de R$ 64,79 vinha da conversão da URV e em set/1994 já era R$ 70,00; por isso há também o ganho desde jan/2000. A inflação de cada reajuste é a dos meses em que o valor antigo valeu, para comparar do mesmo jeito reajustes de meses diferentes. Ganhos entre -0,05% e +0,05% contam como "só repôs", porque o valor é arredondado para reais inteiros.</dd></div>
+        <div><dt>SQL</dt><dd>A inflação acumulada é um produto mês a mês, feito com uma CTE e uma soma em janela de logaritmos; os reajustes saem de um LAG. O ganho por ano de partida usa ROW_NUMBER por ano:
+<pre><code>WITH partida AS (
+  SELECT ano, mes, salario, idx_ipca,
+         ROW_NUMBER() OVER (PARTITION BY ano ORDER BY mes) AS ordem
+  FROM base
+)
+SELECT ano, mes AS mes_partida,
+       salario * (SELECT idx_ipca FROM base ORDER BY mes DESC LIMIT 1)
+               / idx_ipca AS partida_real_ipca
+FROM partida WHERE ordem = 1;</code></pre></dd></div>
+        <div><dt>Estatística</dt><dd>O ganho real médio por ano caiu de 5,4% em 2005-2014 para 1,0% em 2015-2024. Num teste de permutação (os 20 anos embaralhados entre as duas décadas 100.000 vezes), uma diferença desse tamanho ou maior só apareceu por acaso em 0,26% das vezes (p = 0,0026). Mostra que a queda dificilmente é acaso, sem dizer a causa.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/salario-minimo-poder-de-compra">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: Banco Central do Brasil (SGS), séries 1619, 433 e 188; IPCA e INPC do IBGE. Análise de dados históricos, não é recomendação de investimento.</p>
+    <p>Luan Carvalho · SQL (SQLite) · Python (pandas, matplotlib)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+<p class="so-leitor" id="anuncio" aria-live="polite"></p>
+
+<script id="dados" type="application/json">{"reajustes": [{"mes": "1994-09", "ano": 1994, "mes_anterior": "1994-07", "valor_antigo": 64.79, "valor_novo": 70.0, "meses_no_valor_antigo": 2, "aumento_nominal_pct": 8.04, "inpc_periodo_pct": 9.74, "ipca_periodo_pct": 8.83, "ganho_real_inpc_pct": -1.55, "ganho_real_ipca_pct": -0.72}, {"mes": "1995-05", "ano": 1995, "mes_anterior": "1994-09", "valor_antigo": 70.0, "valor_novo": 100.0, "meses_no_valor_antigo": 8, "aumento_nominal_pct": 42.86, "inpc_periodo_pct": 16.5, "ipca_periodo_pct": 16.43, "ganho_real_inpc_pct": 22.62, "ganho_real_ipca_pct": 22.7}, {"mes": "1996-05", "ano": 1996, "mes_anterior": "1995-05", "valor_antigo": 100.0, "valor_novo": 112.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 12.0, "inpc_periodo_pct": 18.22, "ipca_periodo_pct": 19.17, "ganho_real_inpc_pct": -5.26, "ganho_real_ipca_pct": -6.02}, {"mes": "1997-05", "ano": 1997, "mes_anterior": "1996-05", "valor_antigo": 112.0, "valor_novo": 120.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 7.14, "inpc_periodo_pct": 8.2, "ipca_periodo_pct": 8.58, "ganho_real_inpc_pct": -0.98, "ganho_real_ipca_pct": -1.32}, {"mes": "1998-05", "ano": 1998, "mes_anterior": "1997-05", "valor_antigo": 120.0, "valor_novo": 130.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 8.33, "inpc_periodo_pct": 4.12, "ipca_periodo_pct": 3.85, "ganho_real_inpc_pct": 4.04, "ganho_real_ipca_pct": 4.31}, {"mes": "1999-05", "ano": 1999, "mes_anterior": "1998-05", "valor_antigo": 130.0, "valor_novo": 136.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 4.62, "inpc_periodo_pct": 3.88, "ipca_periodo_pct": 3.35, "ganho_real_inpc_pct": 0.71, "ganho_real_ipca_pct": 1.23}, {"mes": "2000-04", "ano": 2000, "mes_anterior": "1999-05", "valor_antigo": 136.0, "valor_novo": 151.0, "meses_no_valor_antigo": 11, "aumento_nominal_pct": 11.03, "inpc_periodo_pct": 5.35, "ipca_periodo_pct": 6.33, "ganho_real_inpc_pct": 5.39, "ganho_real_ipca_pct": 4.42}, {"mes": "2001-04", "ano": 2001, "mes_anterior": "2000-04", "valor_antigo": 151.0, "valor_novo": 180.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 19.21, "inpc_periodo_pct": 6.27, "ipca_periodo_pct": 6.44, "ganho_real_inpc_pct": 12.17, "ganho_real_ipca_pct": 11.99}, {"mes": "2002-04", "ano": 2002, "mes_anterior": "2001-04", "valor_antigo": 180.0, "valor_novo": 200.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 11.11, "inpc_periodo_pct": 9.72, "ipca_periodo_pct": 7.75, "ganho_real_inpc_pct": 1.26, "ganho_real_ipca_pct": 3.12}, {"mes": "2003-04", "ano": 2003, "mes_anterior": "2002-04", "valor_antigo": 200.0, "valor_novo": 240.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 20.0, "inpc_periodo_pct": 18.54, "ipca_periodo_pct": 16.57, "ganho_real_inpc_pct": 1.23, "ganho_real_ipca_pct": 2.94}, {"mes": "2004-05", "ano": 2004, "mes_anterior": "2003-04", "valor_antigo": 240.0, "valor_novo": 260.0, "meses_no_valor_antigo": 13, "aumento_nominal_pct": 8.33, "inpc_periodo_pct": 7.06, "ipca_periodo_pct": 6.28, "ganho_real_inpc_pct": 1.19, "ganho_real_ipca_pct": 1.93}, {"mes": "2005-05", "ano": 2005, "mes_anterior": "2004-05", "valor_antigo": 260.0, "valor_novo": 300.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 15.38, "inpc_periodo_pct": 6.61, "ipca_periodo_pct": 8.07, "ganho_real_inpc_pct": 8.23, "ganho_real_ipca_pct": 6.77}, {"mes": "2006-04", "ano": 2006, "mes_anterior": "2005-05", "valor_antigo": 300.0, "valor_novo": 350.0, "meses_no_valor_antigo": 11, "aumento_nominal_pct": 16.67, "inpc_periodo_pct": 3.21, "ipca_periodo_pct": 4.41, "ganho_real_inpc_pct": 13.04, "ganho_real_ipca_pct": 11.73}, {"mes": "2007-04", "ano": 2007, "mes_anterior": "2006-04", "valor_antigo": 350.0, "valor_novo": 380.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 8.57, "inpc_periodo_pct": 3.3, "ipca_periodo_pct": 2.96, "ganho_real_inpc_pct": 5.11, "ganho_real_ipca_pct": 5.45}, {"mes": "2008-03", "ano": 2008, "mes_anterior": "2007-04", "valor_antigo": 380.0, "valor_novo": 415.0, "meses_no_valor_antigo": 11, "aumento_nominal_pct": 9.21, "inpc_periodo_pct": 4.97, "ipca_periodo_pct": 4.23, "ganho_real_inpc_pct": 4.04, "ganho_real_ipca_pct": 4.78}, {"mes": "2009-02", "ano": 2009, "mes_anterior": "2008-03", "valor_antigo": 415.0, "valor_novo": 465.0, "meses_no_valor_antigo": 11, "aumento_nominal_pct": 12.05, "inpc_periodo_pct": 5.92, "ipca_periodo_pct": 5.32, "ganho_real_inpc_pct": 5.79, "ganho_real_ipca_pct": 6.39}, {"mes": "2010-01", "ano": 2010, "mes_anterior": "2009-02", "valor_antigo": 465.0, "valor_novo": 510.0, "meses_no_valor_antigo": 11, "aumento_nominal_pct": 9.68, "inpc_periodo_pct": 3.45, "ipca_periodo_pct": 3.81, "ganho_real_inpc_pct": 6.02, "ganho_real_ipca_pct": 5.65}, {"mes": "2011-01", "ano": 2011, "mes_anterior": "2010-01", "valor_antigo": 510.0, "valor_novo": 540.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 5.88, "inpc_periodo_pct": 6.47, "ipca_periodo_pct": 5.91, "ganho_real_inpc_pct": -0.55, "ganho_real_ipca_pct": -0.03}, {"mes": "2011-03", "ano": 2011, "mes_anterior": "2011-01", "valor_antigo": 540.0, "valor_novo": 545.0, "meses_no_valor_antigo": 2, "aumento_nominal_pct": 0.93, "inpc_periodo_pct": 1.49, "ipca_periodo_pct": 1.64, "ganho_real_inpc_pct": -0.55, "ganho_real_ipca_pct": -0.7}, {"mes": "2012-01", "ano": 2012, "mes_anterior": "2011-03", "valor_antigo": 545.0, "valor_novo": 622.0, "meses_no_valor_antigo": 10, "aumento_nominal_pct": 14.13, "inpc_periodo_pct": 4.53, "ipca_periodo_pct": 4.79, "ganho_real_inpc_pct": 9.19, "ganho_real_ipca_pct": 8.91}, {"mes": "2013-01", "ano": 2013, "mes_anterior": "2012-01", "valor_antigo": 622.0, "valor_novo": 678.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 9.0, "inpc_periodo_pct": 6.2, "ipca_periodo_pct": 5.84, "ganho_real_inpc_pct": 2.64, "ganho_real_ipca_pct": 2.99}, {"mes": "2014-01", "ano": 2014, "mes_anterior": "2013-01", "valor_antigo": 678.0, "valor_novo": 724.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 6.78, "inpc_periodo_pct": 5.56, "ipca_periodo_pct": 5.91, "ganho_real_inpc_pct": 1.16, "ganho_real_ipca_pct": 0.83}, {"mes": "2015-01", "ano": 2015, "mes_anterior": "2014-01", "valor_antigo": 724.0, "valor_novo": 788.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 8.84, "inpc_periodo_pct": 6.23, "ipca_periodo_pct": 6.41, "ganho_real_inpc_pct": 2.46, "ganho_real_ipca_pct": 2.29}, {"mes": "2016-01", "ano": 2016, "mes_anterior": "2015-01", "valor_antigo": 788.0, "valor_novo": 880.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 11.68, "inpc_periodo_pct": 11.28, "ipca_periodo_pct": 10.67, "ganho_real_inpc_pct": 0.36, "ganho_real_ipca_pct": 0.91}, {"mes": "2017-01", "ano": 2017, "mes_anterior": "2016-01", "valor_antigo": 880.0, "valor_novo": 937.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 6.48, "inpc_periodo_pct": 6.58, "ipca_periodo_pct": 6.29, "ganho_real_inpc_pct": -0.1, "ganho_real_ipca_pct": 0.18}, {"mes": "2018-01", "ano": 2018, "mes_anterior": "2017-01", "valor_antigo": 937.0, "valor_novo": 954.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 1.81, "inpc_periodo_pct": 2.07, "ipca_periodo_pct": 2.95, "ganho_real_inpc_pct": -0.25, "ganho_real_ipca_pct": -1.1}, {"mes": "2019-01", "ano": 2019, "mes_anterior": "2018-01", "valor_antigo": 954.0, "valor_novo": 998.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 4.61, "inpc_periodo_pct": 3.43, "ipca_periodo_pct": 3.75, "ganho_real_inpc_pct": 1.14, "ganho_real_ipca_pct": 0.84}, {"mes": "2020-01", "ano": 2020, "mes_anterior": "2019-01", "valor_antigo": 998.0, "valor_novo": 1039.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 4.11, "inpc_periodo_pct": 4.48, "ipca_periodo_pct": 4.31, "ganho_real_inpc_pct": -0.36, "ganho_real_ipca_pct": -0.19}, {"mes": "2020-02", "ano": 2020, "mes_anterior": "2020-01", "valor_antigo": 1039.0, "valor_novo": 1045.0, "meses_no_valor_antigo": 1, "aumento_nominal_pct": 0.58, "inpc_periodo_pct": 0.19, "ipca_periodo_pct": 0.21, "ganho_real_inpc_pct": 0.39, "ganho_real_ipca_pct": 0.37}, {"mes": "2021-01", "ano": 2021, "mes_anterior": "2020-02", "valor_antigo": 1045.0, "valor_novo": 1100.0, "meses_no_valor_antigo": 11, "aumento_nominal_pct": 5.26, "inpc_periodo_pct": 5.25, "ipca_periodo_pct": 4.3, "ganho_real_inpc_pct": 0.02, "ganho_real_ipca_pct": 0.93}, {"mes": "2022-01", "ano": 2022, "mes_anterior": "2021-01", "valor_antigo": 1100.0, "valor_novo": 1212.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 10.18, "inpc_periodo_pct": 10.16, "ipca_periodo_pct": 10.06, "ganho_real_inpc_pct": 0.02, "ganho_real_ipca_pct": 0.11}, {"mes": "2023-01", "ano": 2023, "mes_anterior": "2022-01", "valor_antigo": 1212.0, "valor_novo": 1302.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 7.43, "inpc_periodo_pct": 5.93, "ipca_periodo_pct": 5.78, "ganho_real_inpc_pct": 1.41, "ganho_real_ipca_pct": 1.55}, {"mes": "2023-05", "ano": 2023, "mes_anterior": "2023-01", "valor_antigo": 1302.0, "valor_novo": 1320.0, "meses_no_valor_antigo": 4, "aumento_nominal_pct": 1.38, "inpc_periodo_pct": 2.42, "ipca_periodo_pct": 2.72, "ganho_real_inpc_pct": -1.01, "ganho_real_ipca_pct": -1.3}, {"mes": "2024-01", "ano": 2024, "mes_anterior": "2023-05", "valor_antigo": 1320.0, "valor_novo": 1412.0, "meses_no_valor_antigo": 8, "aumento_nominal_pct": 6.97, "inpc_periodo_pct": 1.26, "ipca_periodo_pct": 1.85, "ganho_real_inpc_pct": 5.64, "ganho_real_ipca_pct": 5.02}, {"mes": "2025-01", "ano": 2025, "mes_anterior": "2024-01", "valor_antigo": 1412.0, "valor_novo": 1518.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 7.51, "inpc_periodo_pct": 4.77, "ipca_periodo_pct": 4.83, "ganho_real_inpc_pct": 2.61, "ganho_real_ipca_pct": 2.55}, {"mes": "2026-01", "ano": 2026, "mes_anterior": "2025-01", "valor_antigo": 1518.0, "valor_novo": 1621.0, "meses_no_valor_antigo": 12, "aumento_nominal_pct": 6.79, "inpc_periodo_pct": 3.9, "ipca_periodo_pct": 4.26, "ganho_real_inpc_pct": 2.78, "ganho_real_ipca_pct": 2.42}], "por_ano": [{"ano": 1994, "reajustes": 1, "meses_cobertos": 2, "valor_final": 70.0, "aumento_nominal_pct": 8.04, "inpc_pct": 9.74, "ganho_real_inpc_pct": -1.55, "ganho_real_ipca_pct": -0.72, "resultado": "perda"}, {"ano": 1995, "reajustes": 1, "meses_cobertos": 8, "valor_final": 100.0, "aumento_nominal_pct": 42.86, "inpc_pct": 16.5, "ganho_real_inpc_pct": 22.62, "ganho_real_ipca_pct": 22.7, "resultado": "ganho"}, {"ano": 1996, "reajustes": 1, "meses_cobertos": 12, "valor_final": 112.0, "aumento_nominal_pct": 12.0, "inpc_pct": 18.22, "ganho_real_inpc_pct": -5.26, "ganho_real_ipca_pct": -6.02, "resultado": "perda"}, {"ano": 1997, "reajustes": 1, "meses_cobertos": 12, "valor_final": 120.0, "aumento_nominal_pct": 7.14, "inpc_pct": 8.2, "ganho_real_inpc_pct": -0.98, "ganho_real_ipca_pct": -1.32, "resultado": "perda"}, {"ano": 1998, "reajustes": 1, "meses_cobertos": 12, "valor_final": 130.0, "aumento_nominal_pct": 8.33, "inpc_pct": 4.12, "ganho_real_inpc_pct": 4.04, "ganho_real_ipca_pct": 4.31, "resultado": "ganho"}, {"ano": 1999, "reajustes": 1, "meses_cobertos": 12, "valor_final": 136.0, "aumento_nominal_pct": 4.62, "inpc_pct": 3.88, "ganho_real_inpc_pct": 0.71, "ganho_real_ipca_pct": 1.23, "resultado": "ganho"}, {"ano": 2000, "reajustes": 1, "meses_cobertos": 11, "valor_final": 151.0, "aumento_nominal_pct": 11.03, "inpc_pct": 5.35, "ganho_real_inpc_pct": 5.39, "ganho_real_ipca_pct": 4.42, "resultado": "ganho"}, {"ano": 2001, "reajustes": 1, "meses_cobertos": 12, "valor_final": 180.0, "aumento_nominal_pct": 19.21, "inpc_pct": 6.27, "ganho_real_inpc_pct": 12.17, "ganho_real_ipca_pct": 11.99, "resultado": "ganho"}, {"ano": 2002, "reajustes": 1, "meses_cobertos": 12, "valor_final": 200.0, "aumento_nominal_pct": 11.11, "inpc_pct": 9.72, "ganho_real_inpc_pct": 1.26, "ganho_real_ipca_pct": 3.12, "resultado": "ganho"}, {"ano": 2003, "reajustes": 1, "meses_cobertos": 12, "valor_final": 240.0, "aumento_nominal_pct": 20.0, "inpc_pct": 18.54, "ganho_real_inpc_pct": 1.23, "ganho_real_ipca_pct": 2.94, "resultado": "ganho"}, {"ano": 2004, "reajustes": 1, "meses_cobertos": 13, "valor_final": 260.0, "aumento_nominal_pct": 8.33, "inpc_pct": 7.06, "ganho_real_inpc_pct": 1.19, "ganho_real_ipca_pct": 1.93, "resultado": "ganho"}, {"ano": 2005, "reajustes": 1, "meses_cobertos": 12, "valor_final": 300.0, "aumento_nominal_pct": 15.38, "inpc_pct": 6.61, "ganho_real_inpc_pct": 8.23, "ganho_real_ipca_pct": 6.77, "resultado": "ganho"}, {"ano": 2006, "reajustes": 1, "meses_cobertos": 11, "valor_final": 350.0, "aumento_nominal_pct": 16.67, "inpc_pct": 3.21, "ganho_real_inpc_pct": 13.04, "ganho_real_ipca_pct": 11.73, "resultado": "ganho"}, {"ano": 2007, "reajustes": 1, "meses_cobertos": 12, "valor_final": 380.0, "aumento_nominal_pct": 8.57, "inpc_pct": 3.3, "ganho_real_inpc_pct": 5.11, "ganho_real_ipca_pct": 5.45, "resultado": "ganho"}, {"ano": 2008, "reajustes": 1, "meses_cobertos": 11, "valor_final": 415.0, "aumento_nominal_pct": 9.21, "inpc_pct": 4.97, "ganho_real_inpc_pct": 4.04, "ganho_real_ipca_pct": 4.78, "resultado": "ganho"}, {"ano": 2009, "reajustes": 1, "meses_cobertos": 11, "valor_final": 465.0, "aumento_nominal_pct": 12.05, "inpc_pct": 5.92, "ganho_real_inpc_pct": 5.79, "ganho_real_ipca_pct": 6.39, "resultado": "ganho"}, {"ano": 2010, "reajustes": 1, "meses_cobertos": 11, "valor_final": 510.0, "aumento_nominal_pct": 9.68, "inpc_pct": 3.45, "ganho_real_inpc_pct": 6.02, "ganho_real_ipca_pct": 5.65, "resultado": "ganho"}, {"ano": 2011, "reajustes": 2, "meses_cobertos": 14, "valor_final": 545.0, "aumento_nominal_pct": 6.86, "inpc_pct": 8.05, "ganho_real_inpc_pct": -1.1, "ganho_real_ipca_pct": -0.72, "resultado": "perda"}, {"ano": 2012, "reajustes": 1, "meses_cobertos": 10, "valor_final": 622.0, "aumento_nominal_pct": 14.13, "inpc_pct": 4.53, "ganho_real_inpc_pct": 9.19, "ganho_real_ipca_pct": 8.91, "resultado": "ganho"}, {"ano": 2013, "reajustes": 1, "meses_cobertos": 12, "valor_final": 678.0, "aumento_nominal_pct": 9.0, "inpc_pct": 6.2, "ganho_real_inpc_pct": 2.64, "ganho_real_ipca_pct": 2.99, "resultado": "ganho"}, {"ano": 2014, "reajustes": 1, "meses_cobertos": 12, "valor_final": 724.0, "aumento_nominal_pct": 6.78, "inpc_pct": 5.56, "ganho_real_inpc_pct": 1.16, "ganho_real_ipca_pct": 0.83, "resultado": "ganho"}, {"ano": 2015, "reajustes": 1, "meses_cobertos": 12, "valor_final": 788.0, "aumento_nominal_pct": 8.84, "inpc_pct": 6.23, "ganho_real_inpc_pct": 2.46, "ganho_real_ipca_pct": 2.29, "resultado": "ganho"}, {"ano": 2016, "reajustes": 1, "meses_cobertos": 12, "valor_final": 880.0, "aumento_nominal_pct": 11.68, "inpc_pct": 11.28, "ganho_real_inpc_pct": 0.36, "ganho_real_ipca_pct": 0.91, "resultado": "ganho"}, {"ano": 2017, "reajustes": 1, "meses_cobertos": 12, "valor_final": 937.0, "aumento_nominal_pct": 6.48, "inpc_pct": 6.58, "ganho_real_inpc_pct": -0.1, "ganho_real_ipca_pct": 0.18, "resultado": "perda"}, {"ano": 2018, "reajustes": 1, "meses_cobertos": 12, "valor_final": 954.0, "aumento_nominal_pct": 1.81, "inpc_pct": 2.07, "ganho_real_inpc_pct": -0.25, "ganho_real_ipca_pct": -1.1, "resultado": "perda"}, {"ano": 2019, "reajustes": 1, "meses_cobertos": 12, "valor_final": 998.0, "aumento_nominal_pct": 4.61, "inpc_pct": 3.43, "ganho_real_inpc_pct": 1.14, "ganho_real_ipca_pct": 0.84, "resultado": "ganho"}, {"ano": 2020, "reajustes": 2, "meses_cobertos": 13, "valor_final": 1045.0, "aumento_nominal_pct": 4.71, "inpc_pct": 4.68, "ganho_real_inpc_pct": 0.03, "ganho_real_ipca_pct": 0.18, "resultado": "reposição"}, {"ano": 2021, "reajustes": 1, "meses_cobertos": 11, "valor_final": 1100.0, "aumento_nominal_pct": 5.26, "inpc_pct": 5.25, "ganho_real_inpc_pct": 0.02, "ganho_real_ipca_pct": 0.93, "resultado": "reposição"}, {"ano": 2022, "reajustes": 1, "meses_cobertos": 12, "valor_final": 1212.0, "aumento_nominal_pct": 10.18, "inpc_pct": 10.16, "ganho_real_inpc_pct": 0.02, "ganho_real_ipca_pct": 0.11, "resultado": "reposição"}, {"ano": 2023, "reajustes": 2, "meses_cobertos": 16, "valor_final": 1320.0, "aumento_nominal_pct": 8.91, "inpc_pct": 8.5, "ganho_real_inpc_pct": 0.38, "ganho_real_ipca_pct": 0.23, "resultado": "ganho"}, {"ano": 2024, "reajustes": 1, "meses_cobertos": 8, "valor_final": 1412.0, "aumento_nominal_pct": 6.97, "inpc_pct": 1.26, "ganho_real_inpc_pct": 5.64, "ganho_real_ipca_pct": 5.02, "resultado": "ganho"}, {"ano": 2025, "reajustes": 1, "meses_cobertos": 12, "valor_final": 1518.0, "aumento_nominal_pct": 7.51, "inpc_pct": 4.77, "ganho_real_inpc_pct": 2.61, "ganho_real_ipca_pct": 2.55, "resultado": "ganho"}, {"ano": 2026, "reajustes": 1, "meses_cobertos": 12, "valor_final": 1621.0, "aumento_nominal_pct": 6.79, "inpc_pct": 3.9, "ganho_real_inpc_pct": 2.78, "ganho_real_ipca_pct": 2.42, "resultado": "ganho"}], "valor_real_anual": [{"ano": 1994, "meses": 6, "valor_nominal": 70.0, "valor_real_medio": 545.9, "valor_real_maximo": 569.52, "pct_do_valor_de_hoje": 33.7}, {"ano": 1995, "meses": 12, "valor_nominal": 100.0, "valor_real_medio": 604.88, "valor_real_maximo": 691.04, "pct_do_valor_de_hoje": 37.3}, {"ano": 1996, "meses": 12, "valor_nominal": 112.0, "valor_real_medio": 629.72, "valor_real_maximo": 658.77, "pct_do_valor_de_hoje": 38.8}, {"ano": 1997, "meses": 12, "valor_nominal": 120.0, "valor_real_medio": 640.06, "valor_real_maximo": 655.28, "pct_do_valor_de_hoje": 39.5}, {"ano": 1998, "meses": 12, "valor_nominal": 130.0, "valor_real_medio": 669.67, "valor_real_maximo": 689.33, "pct_do_valor_de_hoje": 41.3}, {"ano": 1999, "meses": 12, "valor_nominal": 136.0, "valor_real_medio": 675.77, "valor_real_maximo": 692.7, "pct_do_valor_de_hoje": 41.7}, {"ano": 2000, "meses": 12, "valor_nominal": 151.0, "valor_real_medio": 693.48, "valor_real_maximo": 722.46, "pct_do_valor_de_hoje": 42.8}, {"ano": 2001, "meses": 12, "valor_nominal": 180.0, "valor_real_medio": 761.13, "valor_real_maximo": 807.82, "pct_do_valor_de_hoje": 47.0}, {"ano": 2002, "meses": 12, "valor_nominal": 200.0, "valor_real_medio": 792.93, "valor_real_maximo": 831.21, "pct_do_valor_de_hoje": 48.9}, {"ano": 2003, "meses": 12, "valor_nominal": 240.0, "valor_real_medio": 814.4, "valor_real_maximo": 854.21, "pct_do_valor_de_hoje": 50.2}, {"ano": 2004, "meses": 12, "valor_nominal": 260.0, "valor_real_medio": 842.04, "valor_real_maximo": 874.7, "pct_do_valor_de_hoje": 51.9}, {"ano": 2005, "meses": 12, "valor_nominal": 300.0, "valor_real_medio": 891.25, "valor_real_maximo": 934.26, "pct_do_valor_de_hoje": 55.0}, {"ano": 2006, "meses": 12, "valor_nominal": 350.0, "valor_real_medio": 1007.48, "valor_real_maximo": 1047.75, "pct_do_valor_de_hoje": 62.2}, {"ano": 2007, "meses": 12, "valor_nominal": 380.0, "valor_real_medio": 1072.99, "valor_real_maximo": 1103.23, "pct_do_valor_de_hoje": 66.2}, {"ano": 2008, "meses": 12, "valor_nominal": 415.0, "valor_real_medio": 1115.36, "valor_real_maximo": 1153.32, "pct_do_valor_de_hoje": 68.8}, {"ano": 2009, "meses": 12, "valor_nominal": 465.0, "valor_real_medio": 1197.69, "valor_real_maximo": 1226.11, "pct_do_valor_de_hoje": 73.9}, {"ano": 2010, "meses": 12, "valor_nominal": 510.0, "valor_real_medio": 1262.19, "valor_real_maximo": 1292.79, "pct_do_valor_de_hoje": 77.9}, {"ano": 2011, "meses": 12, "valor_nominal": 545.0, "valor_real_medio": 1262.96, "valor_real_maximo": 1291.44, "pct_do_valor_de_hoje": 77.9}, {"ano": 2012, "meses": 12, "valor_nominal": 622.0, "valor_real_medio": 1369.64, "valor_real_maximo": 1400.47, "pct_do_valor_de_hoje": 84.5}, {"ano": 2013, "meses": 12, "valor_nominal": 678.0, "valor_real_medio": 1405.65, "valor_real_maximo": 1438.05, "pct_do_valor_de_hoje": 86.7}, {"ano": 2014, "meses": 12, "valor_nominal": 724.0, "valor_real_medio": 1411.78, "valor_real_maximo": 1454.39, "pct_do_valor_de_hoje": 87.1}, {"ano": 2015, "meses": 12, "valor_nominal": 788.0, "valor_real_medio": 1409.88, "valor_real_maximo": 1477.49, "pct_do_valor_de_hoje": 87.0}, {"ano": 2016, "meses": 12, "valor_nominal": 880.0, "valor_real_medio": 1447.33, "valor_real_maximo": 1490.42, "pct_do_valor_de_hoje": 89.3}, {"ano": 2017, "meses": 12, "valor_nominal": 937.0, "valor_real_medio": 1489.47, "valor_real_maximo": 1506.31, "pct_do_valor_de_hoje": 91.9}, {"ano": 2018, "meses": 12, "valor_nominal": 954.0, "valor_real_medio": 1463.04, "valor_real_maximo": 1491.07, "pct_do_valor_de_hoje": 90.3}, {"ano": 2019, "meses": 12, "valor_nominal": 998.0, "valor_real_medio": 1475.34, "valor_real_maximo": 1503.08, "pct_do_valor_de_hoje": 91.0}, {"ano": 2020, "meses": 12, "valor_nominal": 1045.0, "valor_real_medio": 1496.16, "valor_real_maximo": 1516.17, "pct_do_valor_de_hoje": 92.3}, {"ano": 2021, "meses": 12, "valor_nominal": 1100.0, "valor_real_medio": 1455.9, "valor_real_maximo": 1520.72, "pct_do_valor_de_hoje": 89.8}, {"ano": 2022, "meses": 12, "valor_nominal": 1212.0, "valor_real_medio": 1466.94, "valor_real_maximo": 1518.0, "pct_do_valor_de_hoje": 90.5}, {"ano": 2023, "meses": 12, "valor_nominal": 1320.0, "valor_real_medio": 1520.32, "valor_real_maximo": 1541.7, "pct_do_valor_de_hoje": 93.8}, {"ano": 2024, "meses": 12, "valor_nominal": 1412.0, "valor_real_medio": 1565.48, "valor_real_maximo": 1599.85, "pct_do_valor_de_hoje": 96.6}, {"ano": 2025, "meses": 12, "valor_nominal": 1518.0, "valor_real_medio": 1602.55, "valor_real_maximo": 1644.94, "pct_do_valor_de_hoje": 98.9}, {"ano": 2026, "meses": 10, "valor_nominal": 1621.0, "valor_real_medio": 1643.2, "valor_real_maximo": 1681.86, "pct_do_valor_de_hoje": 101.4}], "ciclos": [{"inicio": "1994-07", "fim": "1994-08", "valor": 64.79, "em_curso": 0, "real_inicio": 545.15, "real_fim": 535.2, "perda_real_pct": -1.83}, {"inicio": "1994-09", "fim": "1995-04", "valor": 70.0, "em_curso": 0, "real_inicio": 569.52, "real_fim": 496.64, "perda_real_pct": -12.8}, {"inicio": "1995-05", "fim": "1996-04", "valor": 100.0, "em_curso": 0, "real_inicio": 691.04, "real_fim": 595.36, "perda_real_pct": -13.85}, {"inicio": "1996-05", "fim": "1997-04", "valor": 112.0, "em_curso": 0, "real_inicio": 658.77, "real_fim": 614.1, "perda_real_pct": -6.78}, {"inicio": "1997-05", "fim": "1998-04", "valor": 120.0, "em_curso": 0, "real_inicio": 655.28, "real_fim": 633.55, "perda_real_pct": -3.32}, {"inicio": "1998-05", "fim": "1999-04", "valor": 130.0, "em_curso": 0, "real_inicio": 682.93, "real_fim": 664.13, "perda_real_pct": -2.75}, {"inicio": "1999-05", "fim": "2000-03", "valor": 136.0, "em_curso": 0, "real_inicio": 692.7, "real_fim": 653.43, "perda_real_pct": -5.67}, {"inicio": "2000-04", "fim": "2001-03", "valor": 151.0, "em_curso": 0, "real_inicio": 722.46, "real_fim": 681.6, "perda_real_pct": -5.66}, {"inicio": "2001-04", "fim": "2002-03", "valor": 180.0, "em_curso": 0, "real_inicio": 807.82, "real_fim": 754.08, "perda_real_pct": -6.65}, {"inicio": "2002-04", "fim": "2003-03", "valor": 200.0, "em_curso": 0, "real_inicio": 831.21, "real_fim": 718.75, "perda_real_pct": -13.53}, {"inicio": "2003-04", "fim": "2004-04", "valor": 240.0, "em_curso": 0, "real_inicio": 854.21, "real_fim": 811.53, "perda_real_pct": -5.0}, {"inicio": "2004-05", "fim": "2005-04", "valor": 260.0, "em_curso": 0, "real_inicio": 874.7, "real_fim": 813.49, "perda_real_pct": -7.0}, {"inicio": "2005-05", "fim": "2006-03", "valor": 300.0, "em_curso": 0, "real_inicio": 934.07, "real_fim": 898.97, "perda_real_pct": -3.76}, {"inicio": "2006-04", "fim": "2007-03", "valor": 350.0, "em_curso": 0, "real_inicio": 1046.6, "real_fim": 1018.67, "perda_real_pct": -2.67}, {"inicio": "2007-04", "fim": "2008-02", "valor": 380.0, "em_curso": 0, "real_inicio": 1103.23, "real_fim": 1061.12, "perda_real_pct": -3.82}, {"inicio": "2008-03", "fim": "2009-01", "valor": 415.0, "em_curso": 0, "real_inicio": 1153.32, "real_fim": 1100.29, "perda_real_pct": -4.6}, {"inicio": "2009-02", "fim": "2009-12", "valor": 465.0, "em_curso": 0, "real_inicio": 1226.11, "real_fim": 1187.56, "perda_real_pct": -3.14}, {"inicio": "2010-01", "fim": "2010-12", "valor": 510.0, "em_curso": 0, "real_inicio": 1292.79, "real_fim": 1229.82, "perda_real_pct": -4.87}, {"inicio": "2011-01", "fim": "2011-02", "valor": 540.0, "em_curso": 0, "real_inicio": 1291.44, "real_fim": 1281.19, "perda_real_pct": -0.79}, {"inicio": "2011-03", "fim": "2011-12", "valor": 545.0, "em_curso": 0, "real_inicio": 1282.92, "real_fim": 1233.97, "perda_real_pct": -3.82}, {"inicio": "2012-01", "fim": "2012-12", "valor": 622.0, "em_curso": 0, "real_inicio": 1400.47, "real_fim": 1330.62, "perda_real_pct": -4.99}, {"inicio": "2013-01", "fim": "2013-12", "valor": 678.0, "em_curso": 0, "real_inicio": 1438.05, "real_fim": 1369.47, "perda_real_pct": -4.77}, {"inicio": "2014-01", "fim": "2014-12", "valor": 724.0, "em_curso": 0, "real_inicio": 1454.39, "real_fim": 1374.33, "perda_real_pct": -5.5}, {"inicio": "2015-01", "fim": "2015-12", "valor": 788.0, "em_curso": 0, "real_inicio": 1477.49, "real_fim": 1351.56, "perda_real_pct": -8.52}, {"inicio": "2016-01", "fim": "2016-12", "valor": 880.0, "em_curso": 0, "real_inicio": 1490.42, "real_fim": 1420.06, "perda_real_pct": -4.72}, {"inicio": "2017-01", "fim": "2017-12", "valor": 937.0, "em_curso": 0, "real_inicio": 1506.31, "real_fim": 1468.75, "perda_real_pct": -2.49}, {"inicio": "2018-01", "fim": "2018-12", "valor": 954.0, "em_curso": 0, "real_inicio": 1491.07, "real_fim": 1441.41, "perda_real_pct": -3.33}, {"inicio": "2019-01", "fim": "2019-12", "valor": 998.0, "em_curso": 0, "real_inicio": 1503.08, "real_fim": 1445.64, "perda_real_pct": -3.82}, {"inicio": "2020-01", "fim": "2020-01", "valor": 1039.0, "em_curso": 0, "real_inicio": 1501.88, "real_fim": 1501.88, "perda_real_pct": 0.0}, {"inicio": "2020-02", "fim": "2020-12", "valor": 1045.0, "em_curso": 0, "real_inicio": 1506.78, "real_fim": 1448.3, "perda_real_pct": -3.88}, {"inicio": "2021-01", "fim": "2021-12", "valor": 1100.0, "em_curso": 0, "real_inicio": 1520.72, "real_fim": 1385.16, "perda_real_pct": -8.91}, {"inicio": "2022-01", "fim": "2022-12", "valor": 1212.0, "em_curso": 0, "real_inicio": 1518.0, "real_fim": 1442.73, "perda_real_pct": -4.96}, {"inicio": "2023-01", "fim": "2023-04", "valor": 1302.0, "em_curso": 0, "real_inicio": 1541.7, "real_fim": 1508.87, "perda_real_pct": -2.13}, {"inicio": "2023-05", "fim": "2023-12", "valor": 1320.0, "em_curso": 0, "real_inicio": 1526.22, "real_fim": 1501.89, "perda_real_pct": -1.59}, {"inicio": "2024-01", "fim": "2024-12", "valor": 1412.0, "em_curso": 0, "real_inicio": 1599.85, "real_fim": 1532.53, "perda_real_pct": -4.21}, {"inicio": "2025-01", "fim": "2025-12", "valor": 1518.0, "em_curso": 0, "real_inicio": 1644.94, "real_fim": 1580.19, "perda_real_pct": -3.94}, {"inicio": "2026-01", "fim": "2026-10", "valor": 1621.0, "em_curso": 1, "real_inicio": 1681.86, "real_fim": 1621.0, "perda_real_pct": -3.62}], "mensal": [{"mes": "1994-07", "valor_nominal": 64.79, "valor_real": 545.15, "valor_real_inpc": 552.33}, {"mes": "1994-08", "valor_nominal": 64.79, "valor_real": 535.2, "valor_real_inpc": 542.29}, {"mes": "1994-09", "valor_nominal": 70.0, "valor_real": 569.52, "valor_real_inpc": 577.81}, {"mes": "1994-10", "valor_nominal": 70.0, "valor_real": 554.98, "valor_real_inpc": 561.96}, {"mes": "1994-11", "valor_nominal": 70.0, "valor_real": 539.81, "valor_real_inpc": 545.81}, {"mes": "1994-12", "valor_nominal": 70.0, "valor_real": 530.73, "valor_real_inpc": 536.68}, {"mes": "1995-01", "valor_nominal": 70.0, "valor_real": 521.86, "valor_real_inpc": 529.07}, {"mes": "1995-02", "valor_nominal": 70.0, "valor_real": 516.59, "valor_real_inpc": 523.78}, {"mes": "1995-03", "valor_nominal": 70.0, "valor_real": 508.71, "valor_real_inpc": 515.43}, {"mes": "1995-04", "valor_nominal": 70.0, "valor_real": 496.64, "valor_real_inpc": 502.9}, {"mes": "1995-05", "valor_nominal": 100.0, "valor_real": 691.04, "valor_real_inpc": 703.66}, {"mes": "1995-06", "valor_nominal": 100.0, "valor_real": 675.76, "valor_real_inpc": 688.64}, {"mes": "1995-07", "valor_nominal": 100.0, "valor_real": 660.18, "valor_real_inpc": 672.11}, {"mes": "1995-08", "valor_nominal": 100.0, "valor_real": 653.71, "valor_real_inpc": 665.32}, {"mes": "1995-09", "valor_nominal": 100.0, "valor_real": 647.3, "valor_real_inpc": 657.63}, {"mes": "1995-10", "valor_nominal": 100.0, "valor_real": 638.3, "valor_real_inpc": 648.55}, {"mes": "1995-11", "valor_nominal": 100.0, "valor_real": 629.06, "valor_real_inpc": 638.9}, {"mes": "1995-12", "valor_nominal": 100.0, "valor_real": 619.39, "valor_real_inpc": 628.53}, {"mes": "1996-01", "valor_nominal": 100.0, "valor_real": 611.2, "valor_real_inpc": 619.49}, {"mes": "1996-02", "valor_nominal": 100.0, "valor_real": 604.97, "valor_real_inpc": 615.12}, {"mes": "1996-03", "valor_nominal": 100.0, "valor_real": 602.86, "valor_real_inpc": 613.34}, {"mes": "1996-04", "valor_nominal": 100.0, "valor_real": 595.36, "valor_real_inpc": 607.69}, {"mes": "1996-05", "valor_nominal": 112.0, "valor_real": 658.77, "valor_real_inpc": 672.01}, {"mes": "1996-06", "valor_nominal": 112.0, "valor_real": 651.02, "valor_real_inpc": 663.19}, {"mes": "1996-07", "valor_nominal": 112.0, "valor_real": 643.87, "valor_real_inpc": 655.33}, {"mes": "1996-08", "valor_nominal": 112.0, "valor_real": 641.05, "valor_real_inpc": 652.07}, {"mes": "1996-09", "valor_nominal": 112.0, "valor_real": 640.09, "valor_real_inpc": 651.94}, {"mes": "1996-10", "valor_nominal": 112.0, "valor_real": 638.18, "valor_real_inpc": 649.47}, {"mes": "1996-11", "valor_nominal": 112.0, "valor_real": 636.14, "valor_real_inpc": 647.27}, {"mes": "1996-12", "valor_nominal": 112.0, "valor_real": 633.17, "valor_real_inpc": 645.14}, {"mes": "1997-01", "valor_nominal": 112.0, "valor_real": 625.78, "valor_real_inpc": 639.95}, {"mes": "1997-02", "valor_nominal": 112.0, "valor_real": 622.67, "valor_real_inpc": 637.09}, {"mes": "1997-03", "valor_nominal": 112.0, "valor_real": 619.51, "valor_real_inpc": 632.78}, {"mes": "1997-04", "valor_nominal": 112.0, "valor_real": 614.1, "valor_real_inpc": 629.01}, {"mes": "1997-05", "valor_nominal": 120.0, "valor_real": 655.28, "valor_real_inpc": 673.2}, {"mes": "1997-06", "valor_nominal": 120.0, "valor_real": 651.76, "valor_real_inpc": 670.85}, {"mes": "1997-07", "valor_nominal": 120.0, "valor_real": 650.33, "valor_real_inpc": 669.65}, {"mes": "1997-08", "valor_nominal": 120.0, "valor_real": 650.46, "valor_real_inpc": 669.85}, {"mes": "1997-09", "valor_nominal": 120.0, "valor_real": 650.07, "valor_real_inpc": 669.18}, {"mes": "1997-10", "valor_nominal": 120.0, "valor_real": 648.58, "valor_real_inpc": 667.24}, {"mes": "1997-11", "valor_nominal": 120.0, "valor_real": 647.48, "valor_real_inpc": 666.24}, {"mes": "1997-12", "valor_nominal": 120.0, "valor_real": 644.71, "valor_real_inpc": 662.47}, {"mes": "1998-01", "valor_nominal": 120.0, "valor_real": 640.16, "valor_real_inpc": 656.88}, {"mes": "1998-02", "valor_nominal": 120.0, "valor_real": 637.23, "valor_real_inpc": 653.36}, {"mes": "1998-03", "valor_nominal": 120.0, "valor_real": 635.07, "valor_real_inpc": 650.17}, {"mes": "1998-04", "valor_nominal": 120.0, "valor_real": 633.55, "valor_real_inpc": 647.26}, {"mes": "1998-05", "valor_nominal": 130.0, "valor_real": 682.93, "valor_real_inpc": 696.18}, {"mes": "1998-06", "valor_nominal": 130.0, "valor_real": 682.8, "valor_real_inpc": 695.14}, {"mes": "1998-07", "valor_nominal": 130.0, "valor_real": 683.62, "valor_real_inpc": 697.09}, {"mes": "1998-08", "valor_nominal": 130.0, "valor_real": 687.12, "valor_real_inpc": 700.52}, {"mes": "1998-09", "valor_nominal": 130.0, "valor_real": 688.64, "valor_real_inpc": 702.7}, {"mes": "1998-10", "valor_nominal": 130.0, "valor_real": 688.5, "valor_real_inpc": 701.93}, {"mes": "1998-11", "valor_nominal": 130.0, "valor_real": 689.33, "valor_real_inpc": 703.2}, {"mes": "1998-12", "valor_nominal": 130.0, "valor_real": 687.06, "valor_real_inpc": 700.26}, {"mes": "1999-01", "valor_nominal": 130.0, "valor_real": 682.28, "valor_real_inpc": 695.73}, {"mes": "1999-02", "valor_nominal": 130.0, "valor_real": 675.19, "valor_real_inpc": 686.87}, {"mes": "1999-03", "valor_nominal": 130.0, "valor_real": 667.85, "valor_real_inpc": 678.19}, {"mes": "1999-04", "valor_nominal": 130.0, "valor_real": 664.13, "valor_real_inpc": 675.02}, {"mes": "1999-05", "valor_nominal": 136.0, "valor_real": 692.7, "valor_real_inpc": 705.82}, {"mes": "1999-06", "valor_nominal": 136.0, "valor_real": 691.39, "valor_real_inpc": 705.33}, {"mes": "1999-07", "valor_nominal": 136.0, "valor_real": 683.93, "valor_real_inpc": 700.15}, {"mes": "1999-08", "valor_nominal": 136.0, "valor_real": 680.12, "valor_real_inpc": 696.32}, {"mes": "1999-09", "valor_nominal": 136.0, "valor_real": 678.02, "valor_real_inpc": 693.61}, {"mes": "1999-10", "valor_nominal": 136.0, "valor_real": 670.05, "valor_real_inpc": 687.02}, {"mes": "1999-11", "valor_nominal": 136.0, "valor_real": 663.74, "valor_real_inpc": 680.62}, {"mes": "1999-12", "valor_nominal": 136.0, "valor_real": 659.78, "valor_real_inpc": 675.62}, {"mes": "2000-01", "valor_nominal": 136.0, "valor_real": 655.72, "valor_real_inpc": 671.52}, {"mes": "2000-02", "valor_nominal": 136.0, "valor_real": 654.87, "valor_real_inpc": 671.19}, {"mes": "2000-03", "valor_nominal": 136.0, "valor_real": 653.43, "valor_real_inpc": 670.32}, {"mes": "2000-04", "valor_nominal": 151.0, "valor_real": 722.46, "valor_real_inpc": 743.58}, {"mes": "2000-05", "valor_nominal": 151.0, "valor_real": 722.39, "valor_real_inpc": 743.95}, {"mes": "2000-06", "valor_nominal": 151.0, "valor_real": 720.73, "valor_real_inpc": 741.72}, {"mes": "2000-07", "valor_nominal": 151.0, "valor_real": 709.31, "valor_real_inpc": 731.56}, {"mes": "2000-08", "valor_nominal": 151.0, "valor_real": 700.14, "valor_real_inpc": 722.81}, {"mes": "2000-09", "valor_nominal": 151.0, "valor_real": 698.54, "valor_real_inpc": 719.72}, {"mes": "2000-10", "valor_nominal": 151.0, "valor_real": 697.56, "valor_real_inpc": 718.57}, {"mes": "2000-11", "valor_nominal": 151.0, "valor_real": 695.33, "valor_real_inpc": 716.49}, {"mes": "2000-12", "valor_nominal": 151.0, "valor_real": 691.26, "valor_real_inpc": 712.57}, {"mes": "2001-01", "valor_nominal": 151.0, "valor_real": 687.34, "valor_real_inpc": 707.12}, {"mes": "2001-02", "valor_nominal": 151.0, "valor_real": 684.19, "valor_real_inpc": 703.68}, {"mes": "2001-03", "valor_nominal": 151.0, "valor_real": 681.6, "valor_real_inpc": 700.31}, {"mes": "2001-04", "valor_nominal": 180.0, "valor_real": 807.82, "valor_real_inpc": 827.86}, {"mes": "2001-05", "valor_nominal": 180.0, "valor_real": 804.52, "valor_real_inpc": 823.17}, {"mes": "2001-06", "valor_nominal": 180.0, "valor_real": 800.36, "valor_real_inpc": 818.26}, {"mes": "2001-07", "valor_nominal": 180.0, "valor_real": 789.85, "valor_real_inpc": 809.27}, {"mes": "2001-08", "valor_nominal": 180.0, "valor_real": 784.36, "valor_real_inpc": 802.93}, {"mes": "2001-09", "valor_nominal": 180.0, "valor_real": 782.17, "valor_real_inpc": 799.41}, {"mes": "2001-10", "valor_nominal": 180.0, "valor_real": 775.73, "valor_real_inpc": 791.97}, {"mes": "2001-11", "valor_nominal": 180.0, "valor_real": 770.27, "valor_real_inpc": 781.88}, {"mes": "2001-12", "valor_nominal": 180.0, "valor_real": 765.29, "valor_real_inpc": 776.14}, {"mes": "2002-01", "valor_nominal": 180.0, "valor_real": 761.33, "valor_real_inpc": 767.92}, {"mes": "2002-02", "valor_nominal": 180.0, "valor_real": 758.6, "valor_real_inpc": 765.55}, {"mes": "2002-03", "valor_nominal": 180.0, "valor_real": 754.08, "valor_real_inpc": 760.83}, {"mes": "2002-04", "valor_nominal": 200.0, "valor_real": 831.21, "valor_real_inpc": 839.66}, {"mes": "2002-05", "valor_nominal": 200.0, "valor_real": 829.47, "valor_real_inpc": 838.9}, {"mes": "2002-06", "valor_nominal": 200.0, "valor_real": 826.0, "valor_real_inpc": 833.82}, {"mes": "2002-07", "valor_nominal": 200.0, "valor_real": 816.29, "valor_real_inpc": 824.34}, {"mes": "2002-08", "valor_nominal": 200.0, "valor_real": 811.02, "valor_real_inpc": 817.31}, {"mes": "2002-09", "valor_nominal": 200.0, "valor_real": 805.22, "valor_real_inpc": 810.58}, {"mes": "2002-10", "valor_nominal": 200.0, "valor_real": 794.81, "valor_real_inpc": 798.05}, {"mes": "2002-11", "valor_nominal": 200.0, "valor_real": 771.51, "valor_real_inpc": 771.88}, {"mes": "2002-12", "valor_nominal": 200.0, "valor_real": 755.64, "valor_real_inpc": 751.59}, {"mes": "2003-01", "valor_nominal": 200.0, "valor_real": 739.01, "valor_real_inpc": 733.47}, {"mes": "2003-02", "valor_nominal": 200.0, "valor_real": 727.59, "valor_real_inpc": 722.92}, {"mes": "2003-03", "valor_nominal": 200.0, "valor_real": 718.75, "valor_real_inpc": 713.15}, {"mes": "2003-04", "valor_nominal": 240.0, "valor_real": 854.21, "valor_real_inpc": 844.13}, {"mes": "2003-05", "valor_nominal": 240.0, "valor_real": 849.03, "valor_real_inpc": 835.86}, {"mes": "2003-06", "valor_nominal": 240.0, "valor_real": 850.31, "valor_real_inpc": 836.36}, {"mes": "2003-07", "valor_nominal": 240.0, "valor_real": 848.61, "valor_real_inpc": 836.02}, {"mes": "2003-08", "valor_nominal": 240.0, "valor_real": 845.74, "valor_real_inpc": 834.52}, {"mes": "2003-09", "valor_nominal": 240.0, "valor_real": 839.19, "valor_real_inpc": 827.73}, {"mes": "2003-10", "valor_nominal": 240.0, "valor_real": 836.76, "valor_real_inpc": 824.52}, {"mes": "2003-11", "valor_nominal": 240.0, "valor_real": 833.93, "valor_real_inpc": 821.48}, {"mes": "2003-12", "valor_nominal": 240.0, "valor_real": 829.61, "valor_real_inpc": 817.07}, {"mes": "2004-01", "valor_nominal": 240.0, "valor_real": 823.36, "valor_real_inpc": 810.34}, {"mes": "2004-02", "valor_nominal": 240.0, "valor_real": 818.36, "valor_real_inpc": 807.19}, {"mes": "2004-03", "valor_nominal": 240.0, "valor_real": 814.54, "valor_real_inpc": 802.62}, {"mes": "2004-04", "valor_nominal": 240.0, "valor_real": 811.53, "valor_real_inpc": 799.34}, {"mes": "2004-05", "valor_nominal": 260.0, "valor_real": 874.7, "valor_real_inpc": 862.5}, {"mes": "2004-06", "valor_nominal": 260.0, "valor_real": 868.53, "valor_real_inpc": 858.21}, {"mes": "2004-07", "valor_nominal": 260.0, "valor_real": 860.7, "valor_real_inpc": 851.99}, {"mes": "2004-08", "valor_nominal": 260.0, "valor_real": 854.8, "valor_real_inpc": 847.75}, {"mes": "2004-09", "valor_nominal": 260.0, "valor_real": 851.99, "valor_real_inpc": 846.31}, {"mes": "2004-10", "valor_nominal": 260.0, "valor_real": 848.26, "valor_real_inpc": 844.88}, {"mes": "2004-11", "valor_nominal": 260.0, "valor_real": 842.45, "valor_real_inpc": 841.18}, {"mes": "2004-12", "valor_nominal": 260.0, "valor_real": 835.26, "valor_real_inpc": 834.0}, {"mes": "2005-01", "valor_nominal": 260.0, "valor_real": 830.45, "valor_real_inpc": 829.28}, {"mes": "2005-02", "valor_nominal": 260.0, "valor_real": 825.58, "valor_real_inpc": 825.64}, {"mes": "2005-03", "valor_nominal": 260.0, "valor_real": 820.57, "valor_real_inpc": 819.66}, {"mes": "2005-04", "valor_nominal": 260.0, "valor_real": 813.49, "valor_real_inpc": 812.27}, {"mes": "2005-05", "valor_nominal": 300.0, "valor_real": 934.07, "valor_real_inpc": 930.72}, {"mes": "2005-06", "valor_nominal": 300.0, "valor_real": 934.26, "valor_real_inpc": 931.74}, {"mes": "2005-07", "valor_nominal": 300.0, "valor_real": 931.93, "valor_real_inpc": 931.46}, {"mes": "2005-08", "valor_nominal": 300.0, "valor_real": 930.34, "valor_real_inpc": 931.46}, {"mes": "2005-09", "valor_nominal": 300.0, "valor_real": 927.1, "valor_real_inpc": 930.07}, {"mes": "2005-10", "valor_nominal": 300.0, "valor_real": 920.2, "valor_real_inpc": 924.71}, {"mes": "2005-11", "valor_nominal": 300.0, "valor_real": 915.16, "valor_real_inpc": 919.74}, {"mes": "2005-12", "valor_nominal": 300.0, "valor_real": 911.88, "valor_real_inpc": 916.07}, {"mes": "2006-01", "valor_nominal": 300.0, "valor_real": 906.53, "valor_real_inpc": 912.61}, {"mes": "2006-02", "valor_nominal": 300.0, "valor_real": 902.83, "valor_real_inpc": 910.51}, {"mes": "2006-03", "valor_nominal": 300.0, "valor_real": 898.97, "valor_real_inpc": 908.06}, {"mes": "2006-04", "valor_nominal": 350.0, "valor_real": 1046.6, "valor_real_inpc": 1058.13}, {"mes": "2006-05", "valor_nominal": 350.0, "valor_real": 1045.55, "valor_real_inpc": 1056.76}, {"mes": "2006-06", "valor_nominal": 350.0, "valor_real": 1047.75, "valor_real_inpc": 1057.5}, {"mes": "2006-07", "valor_nominal": 350.0, "valor_real": 1045.76, "valor_real_inpc": 1056.34}, {"mes": "2006-08", "valor_nominal": 350.0, "valor_real": 1045.24, "valor_real_inpc": 1056.55}, {"mes": "2006-09", "valor_nominal": 350.0, "valor_real": 1043.05, "valor_real_inpc": 1054.86}, {"mes": "2006-10", "valor_nominal": 350.0, "valor_real": 1039.62, "valor_real_inpc": 1050.35}, {"mes": "2006-11", "valor_nominal": 350.0, "valor_real": 1036.41, "valor_real_inpc": 1045.95}, {"mes": "2006-12", "valor_nominal": 350.0, "valor_real": 1031.46, "valor_real_inpc": 1039.51}, {"mes": "2007-01", "valor_nominal": 350.0, "valor_real": 1026.94, "valor_real_inpc": 1034.44}, {"mes": "2007-02", "valor_nominal": 350.0, "valor_real": 1022.44, "valor_real_inpc": 1030.11}, {"mes": "2007-03", "valor_nominal": 350.0, "valor_real": 1018.67, "valor_real_inpc": 1025.6}, {"mes": "2007-04", "valor_nominal": 380.0, "valor_real": 1103.23, "valor_real_inpc": 1110.62}, {"mes": "2007-05", "valor_nominal": 380.0, "valor_real": 1100.15, "valor_real_inpc": 1107.74}, {"mes": "2007-06", "valor_nominal": 380.0, "valor_real": 1097.07, "valor_real_inpc": 1104.32}, {"mes": "2007-07", "valor_nominal": 380.0, "valor_real": 1094.45, "valor_real_inpc": 1100.8}, {"mes": "2007-08", "valor_nominal": 380.0, "valor_real": 1089.33, "valor_real_inpc": 1094.34}, {"mes": "2007-09", "valor_nominal": 380.0, "valor_real": 1087.37, "valor_real_inpc": 1091.61}, {"mes": "2007-10", "valor_nominal": 380.0, "valor_real": 1084.12, "valor_real_inpc": 1088.34}, {"mes": "2007-11", "valor_nominal": 380.0, "valor_real": 1080.01, "valor_real_inpc": 1083.68}, {"mes": "2007-12", "valor_nominal": 380.0, "valor_real": 1072.08, "valor_real_inpc": 1073.27}, {"mes": "2008-01", "valor_nominal": 380.0, "valor_real": 1066.32, "valor_real_inpc": 1065.92}, {"mes": "2008-02", "valor_nominal": 380.0, "valor_real": 1061.12, "valor_real_inpc": 1060.83}, {"mes": "2008-03", "valor_nominal": 415.0, "valor_real": 1153.32, "valor_real_inpc": 1152.66}, {"mes": "2008-04", "valor_nominal": 415.0, "valor_real": 1147.01, "valor_real_inpc": 1145.33}, {"mes": "2008-05", "valor_nominal": 415.0, "valor_real": 1138.02, "valor_real_inpc": 1134.44}, {"mes": "2008-06", "valor_nominal": 415.0, "valor_real": 1129.66, "valor_real_inpc": 1124.21}, {"mes": "2008-07", "valor_nominal": 415.0, "valor_real": 1123.71, "valor_real_inpc": 1117.72}, {"mes": "2008-08", "valor_nominal": 415.0, "valor_real": 1120.57, "valor_real_inpc": 1115.38}, {"mes": "2008-09", "valor_nominal": 415.0, "valor_real": 1117.66, "valor_real_inpc": 1113.71}, {"mes": "2008-10", "valor_nominal": 415.0, "valor_real": 1112.66, "valor_real_inpc": 1108.17}, {"mes": "2008-11", "valor_nominal": 415.0, "valor_real": 1108.67, "valor_real_inpc": 1103.97}, {"mes": "2008-12", "valor_nominal": 415.0, "valor_real": 1105.57, "valor_real_inpc": 1100.78}, {"mes": "2009-01", "valor_nominal": 415.0, "valor_real": 1100.29, "valor_real_inpc": 1093.78}, {"mes": "2009-02", "valor_nominal": 465.0, "valor_real": 1226.11, "valor_real_inpc": 1221.77}, {"mes": "2009-03", "valor_nominal": 465.0, "valor_real": 1223.66, "valor_real_inpc": 1219.34}, {"mes": "2009-04", "valor_nominal": 465.0, "valor_real": 1217.82, "valor_real_inpc": 1212.67}, {"mes": "2009-05", "valor_nominal": 465.0, "valor_real": 1212.12, "valor_real_inpc": 1205.43}, {"mes": "2009-06", "valor_nominal": 465.0, "valor_real": 1207.77, "valor_real_inpc": 1200.39}, {"mes": "2009-07", "valor_nominal": 465.0, "valor_real": 1204.88, "valor_real_inpc": 1197.64}, {"mes": "2009-08", "valor_nominal": 465.0, "valor_real": 1203.08, "valor_real_inpc": 1196.68}, {"mes": "2009-09", "valor_nominal": 465.0, "valor_real": 1200.2, "valor_real_inpc": 1194.77}, {"mes": "2009-10", "valor_nominal": 465.0, "valor_real": 1196.84, "valor_real_inpc": 1191.91}, {"mes": "2009-11", "valor_nominal": 465.0, "valor_real": 1191.96, "valor_real_inpc": 1187.51}, {"mes": "2009-12", "valor_nominal": 465.0, "valor_real": 1187.56, "valor_real_inpc": 1184.67}, {"mes": "2010-01", "valor_nominal": 510.0, "valor_real": 1292.79, "valor_real_inpc": 1287.98}, {"mes": "2010-02", "valor_nominal": 510.0, "valor_real": 1282.79, "valor_real_inpc": 1279.03}, {"mes": "2010-03", "valor_nominal": 510.0, "valor_real": 1276.15, "valor_real_inpc": 1270.01}, {"mes": "2010-04", "valor_nominal": 510.0, "valor_real": 1268.92, "valor_real_inpc": 1260.81}, {"mes": "2010-05", "valor_nominal": 510.0, "valor_real": 1263.48, "valor_real_inpc": 1255.41}, {"mes": "2010-06", "valor_nominal": 510.0, "valor_real": 1263.48, "valor_real_inpc": 1256.79}, {"mes": "2010-07", "valor_nominal": 510.0, "valor_real": 1263.36, "valor_real_inpc": 1257.67}, {"mes": "2010-08", "valor_nominal": 510.0, "valor_real": 1262.85, "valor_real_inpc": 1258.55}, {"mes": "2010-09", "valor_nominal": 510.0, "valor_real": 1257.2, "valor_real_inpc": 1251.79}, {"mes": "2010-10", "valor_nominal": 510.0, "valor_real": 1247.84, "valor_real_inpc": 1240.38}, {"mes": "2010-11", "valor_nominal": 510.0, "valor_real": 1237.57, "valor_real_inpc": 1227.74}, {"mes": "2010-12", "valor_nominal": 510.0, "valor_real": 1229.82, "valor_real_inpc": 1220.41}, {"mes": "2011-01", "valor_nominal": 540.0, "valor_real": 1291.44, "valor_real_inpc": 1280.17}, {"mes": "2011-02", "valor_nominal": 540.0, "valor_real": 1281.19, "valor_real_inpc": 1273.29}, {"mes": "2011-03", "valor_nominal": 545.0, "valor_real": 1282.92, "valor_real_inpc": 1276.66}, {"mes": "2011-04", "valor_nominal": 545.0, "valor_real": 1273.12, "valor_real_inpc": 1267.53}, {"mes": "2011-05", "valor_nominal": 545.0, "valor_real": 1267.16, "valor_real_inpc": 1260.35}, {"mes": "2011-06", "valor_nominal": 545.0, "valor_real": 1265.26, "valor_real_inpc": 1257.58}, {"mes": "2011-07", "valor_nominal": 545.0, "valor_real": 1263.24, "valor_real_inpc": 1257.58}, {"mes": "2011-08", "valor_nominal": 545.0, "valor_real": 1258.58, "valor_real_inpc": 1252.32}, {"mes": "2011-09", "valor_nominal": 545.0, "valor_real": 1251.95, "valor_real_inpc": 1246.71}, {"mes": "2011-10", "valor_nominal": 545.0, "valor_real": 1246.59, "valor_real_inpc": 1242.73}, {"mes": "2011-11", "valor_nominal": 545.0, "valor_real": 1240.14, "valor_real_inpc": 1235.69}, {"mes": "2011-12", "valor_nominal": 545.0, "valor_real": 1233.97, "valor_real_inpc": 1229.42}, {"mes": "2012-01", "valor_nominal": 622.0, "valor_real": 1400.47, "valor_real_inpc": 1396.0}, {"mes": "2012-02", "valor_nominal": 622.0, "valor_real": 1394.19, "valor_real_inpc": 1390.58}, {"mes": "2012-03", "valor_nominal": 622.0, "valor_real": 1391.27, "valor_real_inpc": 1388.08}, {"mes": "2012-04", "valor_nominal": 622.0, "valor_real": 1382.43, "valor_real_inpc": 1379.25}, {"mes": "2012-05", "valor_nominal": 622.0, "valor_real": 1377.47, "valor_real_inpc": 1371.71}, {"mes": "2012-06", "valor_nominal": 622.0, "valor_real": 1376.37, "valor_real_inpc": 1368.15}, {"mes": "2012-07", "valor_nominal": 622.0, "valor_real": 1370.47, "valor_real_inpc": 1362.29}, {"mes": "2012-08", "valor_nominal": 622.0, "valor_real": 1364.88, "valor_real_inpc": 1356.19}, {"mes": "2012-09", "valor_nominal": 622.0, "valor_real": 1357.14, "valor_real_inpc": 1347.7}, {"mes": "2012-10", "valor_nominal": 622.0, "valor_real": 1349.18, "valor_real_inpc": 1338.2}, {"mes": "2012-11", "valor_nominal": 622.0, "valor_real": 1341.13, "valor_real_inpc": 1331.01}, {"mes": "2012-12", "valor_nominal": 622.0, "valor_real": 1330.62, "valor_real_inpc": 1321.23}, {"mes": "2013-01", "valor_nominal": 678.0, "valor_real": 1438.05, "valor_real_inpc": 1427.06}, {"mes": "2013-02", "valor_nominal": 678.0, "valor_real": 1429.48, "valor_real_inpc": 1419.67}, {"mes": "2013-03", "valor_nominal": 678.0, "valor_real": 1422.79, "valor_real_inpc": 1411.21}, {"mes": "2013-04", "valor_nominal": 678.0, "valor_real": 1415.01, "valor_real_inpc": 1402.93}, {"mes": "2013-05", "valor_nominal": 678.0, "valor_real": 1409.79, "valor_real_inpc": 1398.04}, {"mes": "2013-06", "valor_nominal": 678.0, "valor_real": 1406.13, "valor_real_inpc": 1394.13}, {"mes": "2013-07", "valor_nominal": 678.0, "valor_real": 1405.71, "valor_real_inpc": 1395.95}, {"mes": "2013-08", "valor_nominal": 678.0, "valor_real": 1402.35, "valor_real_inpc": 1393.72}, {"mes": "2013-09", "valor_nominal": 678.0, "valor_real": 1397.46, "valor_real_inpc": 1389.96}, {"mes": "2013-10", "valor_nominal": 678.0, "valor_real": 1389.54, "valor_real_inpc": 1381.54}, {"mes": "2013-11", "valor_nominal": 678.0, "valor_real": 1382.07, "valor_real_inpc": 1374.12}, {"mes": "2013-12", "valor_nominal": 678.0, "valor_real": 1369.47, "valor_real_inpc": 1364.29}, {"mes": "2014-01", "valor_nominal": 724.0, "valor_real": 1454.39, "valor_real_inpc": 1447.74}, {"mes": "2014-02", "valor_nominal": 724.0, "valor_real": 1444.42, "valor_real_inpc": 1438.53}, {"mes": "2014-03", "valor_nominal": 724.0, "valor_real": 1431.25, "valor_real_inpc": 1426.83}, {"mes": "2014-04", "valor_nominal": 724.0, "valor_real": 1421.73, "valor_real_inpc": 1415.79}, {"mes": "2014-05", "valor_nominal": 724.0, "valor_real": 1415.22, "valor_real_inpc": 1407.34}, {"mes": "2014-06", "valor_nominal": 724.0, "valor_real": 1409.58, "valor_real_inpc": 1403.69}, {"mes": "2014-07", "valor_nominal": 724.0, "valor_real": 1409.44, "valor_real_inpc": 1401.87}, {"mes": "2014-08", "valor_nominal": 724.0, "valor_real": 1405.92, "valor_real_inpc": 1399.35}, {"mes": "2014-09", "valor_nominal": 724.0, "valor_real": 1397.96, "valor_real_inpc": 1392.53}, {"mes": "2014-10", "valor_nominal": 724.0, "valor_real": 1392.11, "valor_real_inpc": 1387.26}, {"mes": "2014-11", "valor_nominal": 724.0, "valor_real": 1385.05, "valor_real_inpc": 1379.94}, {"mes": "2014-12", "valor_nominal": 724.0, "valor_real": 1374.33, "valor_real_inpc": 1371.44}, {"mes": "2015-01", "valor_nominal": 788.0, "valor_real": 1477.49, "valor_real_inpc": 1470.9}, {"mes": "2015-02", "valor_nominal": 788.0, "valor_real": 1459.68, "valor_real_inpc": 1454.04}, {"mes": "2015-03", "valor_nominal": 788.0, "valor_real": 1440.67, "valor_real_inpc": 1432.41}, {"mes": "2015-04", "valor_nominal": 788.0, "valor_real": 1430.51, "valor_real_inpc": 1422.31}, {"mes": "2015-05", "valor_nominal": 788.0, "valor_real": 1420.0, "valor_real_inpc": 1408.37}, {"mes": "2015-06", "valor_nominal": 788.0, "valor_real": 1408.87, "valor_real_inpc": 1397.6}, {"mes": "2015-07", "valor_nominal": 788.0, "valor_real": 1400.19, "valor_real_inpc": 1389.54}, {"mes": "2015-08", "valor_nominal": 788.0, "valor_real": 1397.12, "valor_real_inpc": 1386.08}, {"mes": "2015-09", "valor_nominal": 788.0, "valor_real": 1389.61, "valor_real_inpc": 1379.05}, {"mes": "2015-10", "valor_nominal": 788.0, "valor_real": 1378.31, "valor_real_inpc": 1368.51}, {"mes": "2015-11", "valor_nominal": 788.0, "valor_real": 1364.53, "valor_real_inpc": 1353.48}, {"mes": "2015-12", "valor_nominal": 788.0, "valor_real": 1351.56, "valor_real_inpc": 1341.41}, {"mes": "2016-01", "valor_nominal": 880.0, "valor_real": 1490.42, "valor_real_inpc": 1475.74}, {"mes": "2016-02", "valor_nominal": 880.0, "valor_real": 1477.13, "valor_real_inpc": 1461.85}, {"mes": "2016-03", "valor_nominal": 880.0, "valor_real": 1470.8, "valor_real_inpc": 1455.45}, {"mes": "2016-04", "valor_nominal": 880.0, "valor_real": 1461.89, "valor_real_inpc": 1446.19}, {"mes": "2016-05", "valor_nominal": 880.0, "valor_real": 1450.57, "valor_real_inpc": 1432.16}, {"mes": "2016-06", "valor_nominal": 880.0, "valor_real": 1445.51, "valor_real_inpc": 1425.46}, {"mes": "2016-07", "valor_nominal": 880.0, "valor_real": 1438.04, "valor_real_inpc": 1416.39}, {"mes": "2016-08", "valor_nominal": 880.0, "valor_real": 1431.74, "valor_real_inpc": 1412.02}, {"mes": "2016-09", "valor_nominal": 880.0, "valor_real": 1430.59, "valor_real_inpc": 1410.89}, {"mes": "2016-10", "valor_nominal": 880.0, "valor_real": 1426.88, "valor_real_inpc": 1408.49}, {"mes": "2016-11", "valor_nominal": 880.0, "valor_real": 1424.32, "valor_real_inpc": 1407.51}, {"mes": "2016-12", "valor_nominal": 880.0, "valor_real": 1420.06, "valor_real_inpc": 1405.54}, {"mes": "2017-01", "valor_nominal": 937.0, "valor_real": 1506.31, "valor_real_inpc": 1490.32}, {"mes": "2017-02", "valor_nominal": 937.0, "valor_real": 1501.36, "valor_real_inpc": 1486.75}, {"mes": "2017-03", "valor_nominal": 937.0, "valor_real": 1497.62, "valor_real_inpc": 1482.01}, {"mes": "2017-04", "valor_nominal": 937.0, "valor_real": 1495.52, "valor_real_inpc": 1480.83}, {"mes": "2017-05", "valor_nominal": 937.0, "valor_real": 1490.9, "valor_real_inpc": 1475.51}, {"mes": "2017-06", "valor_nominal": 937.0, "valor_real": 1494.34, "valor_real_inpc": 1479.95}, {"mes": "2017-07", "valor_nominal": 937.0, "valor_real": 1490.76, "valor_real_inpc": 1477.44}, {"mes": "2017-08", "valor_nominal": 937.0, "valor_real": 1487.93, "valor_real_inpc": 1477.89}, {"mes": "2017-09", "valor_nominal": 937.0, "valor_real": 1485.56, "valor_real_inpc": 1478.18}, {"mes": "2017-10", "valor_nominal": 937.0, "valor_real": 1479.34, "valor_real_inpc": 1472.73}, {"mes": "2017-11", "valor_nominal": 937.0, "valor_real": 1475.21, "valor_real_inpc": 1470.09}, {"mes": "2017-12", "valor_nominal": 937.0, "valor_real": 1468.75, "valor_real_inpc": 1466.27}, {"mes": "2018-01", "valor_nominal": 954.0, "valor_real": 1491.07, "valor_real_inpc": 1489.45}, {"mes": "2018-02", "valor_nominal": 954.0, "valor_real": 1486.32, "valor_real_inpc": 1486.77}, {"mes": "2018-03", "valor_nominal": 954.0, "valor_real": 1484.98, "valor_real_inpc": 1485.73}, {"mes": "2018-04", "valor_nominal": 954.0, "valor_real": 1481.72, "valor_real_inpc": 1482.62}, {"mes": "2018-05", "valor_nominal": 954.0, "valor_real": 1475.82, "valor_real_inpc": 1476.27}, {"mes": "2018-06", "valor_nominal": 954.0, "valor_real": 1457.45, "valor_real_inpc": 1455.46}, {"mes": "2018-07", "valor_nominal": 954.0, "valor_real": 1452.66, "valor_real_inpc": 1451.83}, {"mes": "2018-08", "valor_nominal": 954.0, "valor_real": 1453.97, "valor_real_inpc": 1451.83}, {"mes": "2018-09", "valor_nominal": 954.0, "valor_real": 1447.02, "valor_real_inpc": 1447.49}, {"mes": "2018-10", "valor_nominal": 954.0, "valor_real": 1440.54, "valor_real_inpc": 1441.72}, {"mes": "2018-11", "valor_nominal": 954.0, "valor_real": 1443.57, "valor_real_inpc": 1445.33}, {"mes": "2018-12", "valor_nominal": 954.0, "valor_real": 1441.41, "valor_real_inpc": 1443.31}, {"mes": "2019-01", "valor_nominal": 998.0, "valor_real": 1503.08, "valor_real_inpc": 1504.47}, {"mes": "2019-02", "valor_nominal": 998.0, "valor_real": 1496.64, "valor_real_inpc": 1496.38}, {"mes": "2019-03", "valor_nominal": 998.0, "valor_real": 1485.5, "valor_real_inpc": 1484.95}, {"mes": "2019-04", "valor_nominal": 998.0, "valor_real": 1477.08, "valor_real_inpc": 1476.09}, {"mes": "2019-05", "valor_nominal": 998.0, "valor_real": 1475.17, "valor_real_inpc": 1473.88}, {"mes": "2019-06", "valor_nominal": 998.0, "valor_real": 1475.02, "valor_real_inpc": 1473.74}, {"mes": "2019-07", "valor_nominal": 998.0, "valor_real": 1472.22, "valor_real_inpc": 1472.26}, {"mes": "2019-08", "valor_nominal": 998.0, "valor_real": 1470.6, "valor_real_inpc": 1470.5}, {"mes": "2019-09", "valor_nominal": 998.0, "valor_real": 1471.19, "valor_real_inpc": 1471.23}, {"mes": "2019-10", "valor_nominal": 998.0, "valor_real": 1469.72, "valor_real_inpc": 1470.65}, {"mes": "2019-11", "valor_nominal": 998.0, "valor_real": 1462.26, "valor_real_inpc": 1462.75}, {"mes": "2019-12", "valor_nominal": 998.0, "valor_real": 1445.64, "valor_real_inpc": 1445.12}, {"mes": "2020-01", "valor_nominal": 1039.0, "valor_real": 1501.88, "valor_real_inpc": 1501.63}, {"mes": "2020-02", "valor_nominal": 1045.0, "valor_real": 1506.78, "valor_real_inpc": 1507.74}, {"mes": "2020-03", "valor_nominal": 1045.0, "valor_real": 1505.73, "valor_real_inpc": 1505.03}, {"mes": "2020-04", "valor_nominal": 1045.0, "valor_real": 1510.41, "valor_real_inpc": 1508.5}, {"mes": "2020-05", "valor_nominal": 1045.0, "valor_real": 1516.17, "valor_real_inpc": 1512.28}, {"mes": "2020-06", "valor_nominal": 1045.0, "valor_real": 1512.24, "valor_real_inpc": 1507.76}, {"mes": "2020-07", "valor_nominal": 1045.0, "valor_real": 1506.81, "valor_real_inpc": 1501.15}, {"mes": "2020-08", "valor_nominal": 1045.0, "valor_real": 1503.21, "valor_real_inpc": 1495.77}, {"mes": "2020-09", "valor_nominal": 1045.0, "valor_real": 1493.65, "valor_real_inpc": 1482.87}, {"mes": "2020-10", "valor_nominal": 1045.0, "valor_real": 1480.91, "valor_real_inpc": 1469.79}, {"mes": "2020-11", "valor_nominal": 1045.0, "valor_real": 1467.85, "valor_real_inpc": 1455.96}, {"mes": "2020-12", "valor_nominal": 1045.0, "valor_real": 1448.3, "valor_real_inpc": 1435.0}, {"mes": "2021-01", "valor_nominal": 1100.0, "valor_real": 1520.72, "valor_real_inpc": 1506.46}, {"mes": "2021-02", "valor_nominal": 1100.0, "valor_real": 1507.75, "valor_real_inpc": 1494.21}, {"mes": "2021-03", "valor_nominal": 1100.0, "valor_real": 1493.86, "valor_real_inpc": 1481.47}, {"mes": "2021-04", "valor_nominal": 1100.0, "valor_real": 1489.24, "valor_real_inpc": 1475.86}, {"mes": "2021-05", "valor_nominal": 1100.0, "valor_real": 1476.98, "valor_real_inpc": 1461.83}, {"mes": "2021-06", "valor_nominal": 1100.0, "valor_real": 1469.2, "valor_real_inpc": 1453.11}, {"mes": "2021-07", "valor_nominal": 1100.0, "valor_real": 1455.23, "valor_real_inpc": 1438.44}, {"mes": "2021-08", "valor_nominal": 1100.0, "valor_real": 1442.68, "valor_real_inpc": 1425.89}, {"mes": "2021-09", "valor_nominal": 1100.0, "valor_real": 1426.13, "valor_real_inpc": 1408.98}, {"mes": "2021-10", "valor_nominal": 1100.0, "valor_real": 1408.53, "valor_real_inpc": 1392.83}, {"mes": "2021-11", "valor_nominal": 1100.0, "valor_real": 1395.27, "valor_real_inpc": 1381.22}, {"mes": "2021-12", "valor_nominal": 1100.0, "valor_real": 1385.16, "valor_real_inpc": 1371.21}, {"mes": "2022-01", "valor_nominal": 1212.0, "valor_real": 1518.0, "valor_real_inpc": 1500.77}, {"mes": "2022-02", "valor_nominal": 1212.0, "valor_real": 1502.82, "valor_real_inpc": 1485.91}, {"mes": "2022-03", "valor_nominal": 1212.0, "valor_real": 1478.86, "valor_real_inpc": 1460.93}, {"mes": "2022-04", "valor_nominal": 1212.0, "valor_real": 1463.35, "valor_real_inpc": 1445.89}, {"mes": "2022-05", "valor_nominal": 1212.0, "valor_real": 1456.5, "valor_real_inpc": 1439.42}, {"mes": "2022-06", "valor_nominal": 1212.0, "valor_real": 1446.81, "valor_real_inpc": 1430.55}, {"mes": "2022-07", "valor_nominal": 1212.0, "valor_real": 1456.72, "valor_real_inpc": 1439.18}, {"mes": "2022-08", "valor_nominal": 1212.0, "valor_real": 1461.98, "valor_real_inpc": 1443.66}, {"mes": "2022-09", "valor_nominal": 1212.0, "valor_real": 1466.23, "valor_real_inpc": 1448.29}, {"mes": "2022-10", "valor_nominal": 1212.0, "valor_real": 1457.63, "valor_real_inpc": 1441.52}, {"mes": "2022-11", "valor_nominal": 1212.0, "valor_real": 1451.68, "valor_real_inpc": 1436.06}, {"mes": "2022-12", "valor_nominal": 1212.0, "valor_real": 1442.73, "valor_real_inpc": 1426.22}, {"mes": "2023-01", "valor_nominal": 1302.0, "valor_real": 1541.7, "valor_real_inpc": 1525.11}, {"mes": "2023-02", "valor_nominal": 1302.0, "valor_real": 1528.86, "valor_real_inpc": 1513.46}, {"mes": "2023-03", "valor_nominal": 1302.0, "valor_real": 1518.08, "valor_real_inpc": 1503.83}, {"mes": "2023-04", "valor_nominal": 1302.0, "valor_real": 1508.87, "valor_real_inpc": 1495.9}, {"mes": "2023-05", "valor_nominal": 1320.0, "valor_real": 1526.22, "valor_real_inpc": 1511.15}, {"mes": "2023-06", "valor_nominal": 1320.0, "valor_real": 1527.44, "valor_real_inpc": 1512.66}, {"mes": "2023-07", "valor_nominal": 1320.0, "valor_real": 1525.61, "valor_real_inpc": 1514.02}, {"mes": "2023-08", "valor_nominal": 1320.0, "valor_real": 1522.11, "valor_real_inpc": 1511.0}, {"mes": "2023-09", "valor_nominal": 1320.0, "valor_real": 1518.17, "valor_real_inpc": 1509.34}, {"mes": "2023-10", "valor_nominal": 1320.0, "valor_real": 1514.53, "valor_real_inpc": 1507.53}, {"mes": "2023-11", "valor_nominal": 1320.0, "valor_real": 1510.3, "valor_real_inpc": 1506.02}, {"mes": "2023-12", "valor_nominal": 1320.0, "valor_real": 1501.89, "valor_real_inpc": 1497.79}, {"mes": "2024-01", "valor_nominal": 1412.0, "valor_real": 1599.85, "valor_real_inpc": 1593.1}, {"mes": "2024-02", "valor_nominal": 1412.0, "valor_real": 1586.68, "valor_real_inpc": 1580.3}, {"mes": "2024-03", "valor_nominal": 1412.0, "valor_real": 1584.14, "valor_real_inpc": 1577.3}, {"mes": "2024-04", "valor_nominal": 1412.0, "valor_real": 1578.15, "valor_real_inpc": 1571.48}, {"mes": "2024-05", "valor_nominal": 1412.0, "valor_real": 1570.92, "valor_real_inpc": 1564.29}, {"mes": "2024-06", "valor_nominal": 1412.0, "valor_real": 1567.63, "valor_real_inpc": 1560.39}, {"mes": "2024-07", "valor_nominal": 1412.0, "valor_real": 1561.7, "valor_real_inpc": 1556.34}, {"mes": "2024-08", "valor_nominal": 1412.0, "valor_real": 1562.01, "valor_real_inpc": 1558.52}, {"mes": "2024-09", "valor_nominal": 1412.0, "valor_real": 1555.16, "valor_real_inpc": 1551.08}, {"mes": "2024-10", "valor_nominal": 1412.0, "valor_real": 1546.5, "valor_real_inpc": 1541.67}, {"mes": "2024-11", "valor_nominal": 1412.0, "valor_real": 1540.5, "valor_real_inpc": 1536.6}, {"mes": "2024-12", "valor_nominal": 1412.0, "valor_real": 1532.53, "valor_real_inpc": 1529.26}, {"mes": "2025-01", "valor_nominal": 1518.0, "valor_real": 1644.94, "valor_real_inpc": 1644.07}, {"mes": "2025-02", "valor_nominal": 1518.0, "valor_real": 1623.67, "valor_real_inpc": 1620.09}, {"mes": "2025-03", "valor_nominal": 1518.0, "valor_real": 1614.63, "valor_real_inpc": 1611.87}, {"mes": "2025-04", "valor_nominal": 1518.0, "valor_real": 1607.72, "valor_real_inpc": 1604.17}, {"mes": "2025-05", "valor_nominal": 1518.0, "valor_real": 1603.55, "valor_real_inpc": 1598.57}, {"mes": "2025-06", "valor_nominal": 1518.0, "valor_real": 1599.71, "valor_real_inpc": 1594.9}, {"mes": "2025-07", "valor_nominal": 1518.0, "valor_real": 1595.56, "valor_real_inpc": 1591.56}, {"mes": "2025-08", "valor_nominal": 1518.0, "valor_real": 1597.32, "valor_real_inpc": 1594.91}, {"mes": "2025-09", "valor_nominal": 1518.0, "valor_real": 1589.69, "valor_real_inpc": 1586.66}, {"mes": "2025-10", "valor_nominal": 1518.0, "valor_real": 1588.26, "valor_real_inpc": 1586.18}, {"mes": "2025-11", "valor_nominal": 1518.0, "valor_real": 1585.4, "valor_real_inpc": 1585.71}, {"mes": "2025-12", "valor_nominal": 1518.0, "valor_real": 1580.19, "valor_real_inpc": 1582.39}, {"mes": "2026-01", "valor_nominal": 1621.0, "valor_real": 1681.86, "valor_real_inpc": 1683.19}, {"mes": "2026-02", "valor_nominal": 1621.0, "valor_real": 1670.17, "valor_real_inpc": 1673.82}, {"mes": "2026-03", "valor_nominal": 1621.0, "valor_real": 1655.6, "valor_real_inpc": 1658.72}, {"mes": "2026-04", "valor_nominal": 1621.0, "valor_real": 1644.58, "valor_real_inpc": 1645.39}, {"mes": "2026-05", "valor_nominal": 1621.0, "valor_real": 1635.1, "valor_real_inpc": 1634.77}, {"mes": "2026-06", "valor_nominal": 1621.0, "valor_real": 1632.49, "valor_real_inpc": 1632.48}, {"mes": "2026-07", "valor_nominal": 1621.0, "valor_real": 1631.34, "valor_real_inpc": 1632.65}, {"mes": "2026-08", "valor_nominal": 1621.0, "valor_real": 1636.58, "valor_real_inpc": 1637.89}, {"mes": "2026-09", "valor_nominal": 1621.0, "valor_real": 1623.27, "valor_real_inpc": 1624.57}, {"mes": "2026-10", "valor_nominal": 1621.0, "valor_real": 1621.0, "valor_real_inpc": 1621.0}], "partida": [{"ano": 1994, "mes_partida": "1994-07", "salario_partida": 64.79, "partida_real_ipca": 545.15, "partida_real_inpc": 552.33, "ipca_acum_pct": 741.4, "inpc_acum_pct": 752.5, "vezes_real_ipca": 2.97, "vezes_real_inpc": 2.93, "ganho_real_ipca_pct": 197.3, "ganho_real_inpc_pct": 193.5}, {"ano": 1995, "mes_partida": "1995-01", "salario_partida": 70.0, "partida_real_ipca": 521.86, "partida_real_inpc": 529.07, "ipca_acum_pct": 645.5, "inpc_acum_pct": 655.8, "vezes_real_ipca": 3.11, "vezes_real_inpc": 3.06, "ganho_real_ipca_pct": 210.6, "ganho_real_inpc_pct": 206.4}, {"ano": 1996, "mes_partida": "1996-01", "salario_partida": 100.0, "partida_real_ipca": 611.2, "partida_real_inpc": 619.49, "ipca_acum_pct": 511.2, "inpc_acum_pct": 519.5, "vezes_real_ipca": 2.65, "vezes_real_inpc": 2.62, "ganho_real_ipca_pct": 165.2, "ganho_real_inpc_pct": 161.7}, {"ano": 1997, "mes_partida": "1997-01", "salario_partida": 112.0, "partida_real_ipca": 625.78, "partida_real_inpc": 639.95, "ipca_acum_pct": 458.7, "inpc_acum_pct": 471.4, "vezes_real_ipca": 2.59, "vezes_real_inpc": 2.53, "ganho_real_ipca_pct": 159.0, "ganho_real_inpc_pct": 153.3}, {"ano": 1998, "mes_partida": "1998-01", "salario_partida": 120.0, "partida_real_ipca": 640.16, "partida_real_inpc": 656.88, "ipca_acum_pct": 433.5, "inpc_acum_pct": 447.4, "vezes_real_ipca": 2.53, "vezes_real_inpc": 2.47, "ganho_real_ipca_pct": 153.2, "ganho_real_inpc_pct": 146.8}, {"ano": 1999, "mes_partida": "1999-01", "salario_partida": 130.0, "partida_real_ipca": 682.28, "partida_real_inpc": 695.73, "ipca_acum_pct": 424.8, "inpc_acum_pct": 435.2, "vezes_real_ipca": 2.38, "vezes_real_inpc": 2.33, "ganho_real_ipca_pct": 137.6, "ganho_real_inpc_pct": 133.0}, {"ano": 2000, "mes_partida": "2000-01", "salario_partida": 136.0, "partida_real_ipca": 655.72, "partida_real_inpc": 671.52, "ipca_acum_pct": 382.1, "inpc_acum_pct": 393.8, "vezes_real_ipca": 2.47, "vezes_real_inpc": 2.41, "ganho_real_ipca_pct": 147.2, "ganho_real_inpc_pct": 141.4}, {"ano": 2001, "mes_partida": "2001-01", "salario_partida": 151.0, "partida_real_ipca": 687.34, "partida_real_inpc": 707.12, "ipca_acum_pct": 355.2, "inpc_acum_pct": 368.3, "vezes_real_ipca": 2.36, "vezes_real_inpc": 2.29, "ganho_real_ipca_pct": 135.8, "ganho_real_inpc_pct": 129.2}, {"ano": 2002, "mes_partida": "2002-01", "salario_partida": 180.0, "partida_real_ipca": 761.33, "partida_real_inpc": 767.92, "ipca_acum_pct": 323.0, "inpc_acum_pct": 326.6, "vezes_real_ipca": 2.13, "vezes_real_inpc": 2.11, "ganho_real_ipca_pct": 112.9, "ganho_real_inpc_pct": 111.1}, {"ano": 2003, "mes_partida": "2003-01", "salario_partida": 200.0, "partida_real_ipca": 739.01, "partida_real_inpc": 733.47, "ipca_acum_pct": 269.5, "inpc_acum_pct": 266.7, "vezes_real_ipca": 2.19, "vezes_real_inpc": 2.21, "ganho_real_ipca_pct": 119.3, "ganho_real_inpc_pct": 121.0}, {"ano": 2004, "mes_partida": "2004-01", "salario_partida": 240.0, "partida_real_ipca": 823.36, "partida_real_inpc": 810.34, "ipca_acum_pct": 243.1, "inpc_acum_pct": 237.6, "vezes_real_ipca": 1.97, "vezes_real_inpc": 2.0, "ganho_real_ipca_pct": 96.9, "ganho_real_inpc_pct": 100.0}, {"ano": 2005, "mes_partida": "2005-01", "salario_partida": 260.0, "partida_real_ipca": 830.45, "partida_real_inpc": 829.28, "ipca_acum_pct": 219.4, "inpc_acum_pct": 219.0, "vezes_real_ipca": 1.95, "vezes_real_inpc": 1.95, "ganho_real_ipca_pct": 95.2, "ganho_real_inpc_pct": 95.5}, {"ano": 2006, "mes_partida": "2006-01", "salario_partida": 300.0, "partida_real_ipca": 906.53, "partida_real_inpc": 912.61, "ipca_acum_pct": 202.2, "inpc_acum_pct": 204.2, "vezes_real_ipca": 1.79, "vezes_real_inpc": 1.78, "ganho_real_ipca_pct": 78.8, "ganho_real_inpc_pct": 77.6}, {"ano": 2007, "mes_partida": "2007-01", "salario_partida": 350.0, "partida_real_ipca": 1026.94, "partida_real_inpc": 1034.44, "ipca_acum_pct": 193.4, "inpc_acum_pct": 195.6, "vezes_real_ipca": 1.58, "vezes_real_inpc": 1.57, "ganho_real_ipca_pct": 57.8, "ganho_real_inpc_pct": 56.7}, {"ano": 2008, "mes_partida": "2008-01", "salario_partida": 380.0, "partida_real_ipca": 1066.32, "partida_real_inpc": 1065.92, "ipca_acum_pct": 180.6, "inpc_acum_pct": 180.5, "vezes_real_ipca": 1.52, "vezes_real_inpc": 1.52, "ganho_real_ipca_pct": 52.0, "ganho_real_inpc_pct": 52.1}, {"ano": 2009, "mes_partida": "2009-01", "salario_partida": 415.0, "partida_real_ipca": 1100.29, "partida_real_inpc": 1093.78, "ipca_acum_pct": 165.1, "inpc_acum_pct": 163.6, "vezes_real_ipca": 1.47, "vezes_real_inpc": 1.48, "ganho_real_ipca_pct": 47.3, "ganho_real_inpc_pct": 48.2}, {"ano": 2010, "mes_partida": "2010-01", "salario_partida": 510.0, "partida_real_ipca": 1292.79, "partida_real_inpc": 1287.98, "ipca_acum_pct": 153.5, "inpc_acum_pct": 152.5, "vezes_real_ipca": 1.25, "vezes_real_inpc": 1.26, "ganho_real_ipca_pct": 25.4, "ganho_real_inpc_pct": 25.9}, {"ano": 2011, "mes_partida": "2011-01", "salario_partida": 540.0, "partida_real_ipca": 1291.44, "partida_real_inpc": 1280.17, "ipca_acum_pct": 139.2, "inpc_acum_pct": 137.1, "vezes_real_ipca": 1.26, "vezes_real_inpc": 1.27, "ganho_real_ipca_pct": 25.5, "ganho_real_inpc_pct": 26.6}, {"ano": 2012, "mes_partida": "2012-01", "salario_partida": 622.0, "partida_real_ipca": 1400.47, "partida_real_inpc": 1396.0, "ipca_acum_pct": 125.2, "inpc_acum_pct": 124.4, "vezes_real_ipca": 1.16, "vezes_real_inpc": 1.16, "ganho_real_ipca_pct": 15.7, "ganho_real_inpc_pct": 16.1}, {"ano": 2013, "mes_partida": "2013-01", "salario_partida": 678.0, "partida_real_ipca": 1438.05, "partida_real_inpc": 1427.06, "ipca_acum_pct": 112.1, "inpc_acum_pct": 110.5, "vezes_real_ipca": 1.13, "vezes_real_inpc": 1.14, "ganho_real_ipca_pct": 12.7, "ganho_real_inpc_pct": 13.6}, {"ano": 2014, "mes_partida": "2014-01", "salario_partida": 724.0, "partida_real_ipca": 1454.39, "partida_real_inpc": 1447.74, "ipca_acum_pct": 100.9, "inpc_acum_pct": 100.0, "vezes_real_ipca": 1.11, "vezes_real_inpc": 1.12, "ganho_real_ipca_pct": 11.5, "ganho_real_inpc_pct": 12.0}, {"ano": 2015, "mes_partida": "2015-01", "salario_partida": 788.0, "partida_real_ipca": 1477.49, "partida_real_inpc": 1470.9, "ipca_acum_pct": 87.5, "inpc_acum_pct": 86.7, "vezes_real_ipca": 1.1, "vezes_real_inpc": 1.1, "ganho_real_ipca_pct": 9.7, "ganho_real_inpc_pct": 10.2}, {"ano": 2016, "mes_partida": "2016-01", "salario_partida": 880.0, "partida_real_ipca": 1490.42, "partida_real_inpc": 1475.74, "ipca_acum_pct": 69.4, "inpc_acum_pct": 67.7, "vezes_real_ipca": 1.09, "vezes_real_inpc": 1.1, "ganho_real_ipca_pct": 8.8, "ganho_real_inpc_pct": 9.8}, {"ano": 2017, "mes_partida": "2017-01", "salario_partida": 937.0, "partida_real_ipca": 1506.31, "partida_real_inpc": 1490.32, "ipca_acum_pct": 60.8, "inpc_acum_pct": 59.1, "vezes_real_ipca": 1.08, "vezes_real_inpc": 1.09, "ganho_real_ipca_pct": 7.6, "ganho_real_inpc_pct": 8.8}, {"ano": 2018, "mes_partida": "2018-01", "salario_partida": 954.0, "partida_real_ipca": 1491.07, "partida_real_inpc": 1489.45, "ipca_acum_pct": 56.3, "inpc_acum_pct": 56.1, "vezes_real_ipca": 1.09, "vezes_real_inpc": 1.09, "ganho_real_ipca_pct": 8.7, "ganho_real_inpc_pct": 8.8}, {"ano": 2019, "mes_partida": "2019-01", "salario_partida": 998.0, "partida_real_ipca": 1503.08, "partida_real_inpc": 1504.47, "ipca_acum_pct": 50.6, "inpc_acum_pct": 50.7, "vezes_real_ipca": 1.08, "vezes_real_inpc": 1.08, "ganho_real_ipca_pct": 7.8, "ganho_real_inpc_pct": 7.7}, {"ano": 2020, "mes_partida": "2020-01", "salario_partida": 1039.0, "partida_real_ipca": 1501.88, "partida_real_inpc": 1501.63, "ipca_acum_pct": 44.6, "inpc_acum_pct": 44.5, "vezes_real_ipca": 1.08, "vezes_real_inpc": 1.08, "ganho_real_ipca_pct": 7.9, "ganho_real_inpc_pct": 7.9}, {"ano": 2021, "mes_partida": "2021-01", "salario_partida": 1100.0, "partida_real_ipca": 1520.72, "partida_real_inpc": 1506.46, "ipca_acum_pct": 38.2, "inpc_acum_pct": 37.0, "vezes_real_ipca": 1.07, "vezes_real_inpc": 1.08, "ganho_real_ipca_pct": 6.6, "ganho_real_inpc_pct": 7.6}, {"ano": 2022, "mes_partida": "2022-01", "salario_partida": 1212.0, "partida_real_ipca": 1518.0, "partida_real_inpc": 1500.77, "ipca_acum_pct": 25.2, "inpc_acum_pct": 23.8, "vezes_real_ipca": 1.07, "vezes_real_inpc": 1.08, "ganho_real_ipca_pct": 6.8, "ganho_real_inpc_pct": 8.0}, {"ano": 2023, "mes_partida": "2023-01", "salario_partida": 1302.0, "partida_real_ipca": 1541.7, "partida_real_inpc": 1525.11, "ipca_acum_pct": 18.4, "inpc_acum_pct": 17.1, "vezes_real_ipca": 1.05, "vezes_real_inpc": 1.06, "ganho_real_ipca_pct": 5.1, "ganho_real_inpc_pct": 6.3}, {"ano": 2024, "mes_partida": "2024-01", "salario_partida": 1412.0, "partida_real_ipca": 1599.85, "partida_real_inpc": 1593.1, "ipca_acum_pct": 13.3, "inpc_acum_pct": 12.8, "vezes_real_ipca": 1.01, "vezes_real_inpc": 1.02, "ganho_real_ipca_pct": 1.3, "ganho_real_inpc_pct": 1.8}, {"ano": 2025, "mes_partida": "2025-01", "salario_partida": 1518.0, "partida_real_ipca": 1644.94, "partida_real_inpc": 1644.07, "ipca_acum_pct": 8.4, "inpc_acum_pct": 8.3, "vezes_real_ipca": 0.99, "vezes_real_inpc": 0.99, "ganho_real_ipca_pct": -1.5, "ganho_real_inpc_pct": -1.4}, {"ano": 2026, "mes_partida": "2026-01", "salario_partida": 1621.0, "partida_real_ipca": 1681.86, "partida_real_inpc": 1683.19, "ipca_acum_pct": 3.8, "inpc_acum_pct": 3.8, "vezes_real_ipca": 0.96, "vezes_real_inpc": 0.96, "ganho_real_ipca_pct": -3.6, "ganho_real_inpc_pct": -3.7}], "fim": "out/2026"}</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+  var RS = "R$ ";
+
+  // ---------- formatação ----------
+  function num(v, casas) { return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 }); }
+  function reais(v, casas) { return RS + num(v, casas === undefined ? 2 : casas); }
+  function sinal(v, casas) { return (v > 0 ? "+" : v < 0 ? "-" : "") + num(Math.abs(v), casas); }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function rotMes(m) { var p = m.split("-"); return MESES[+p[1] - 1] + "/" + p[0]; }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+  function sv(tag, atr, pai) { var e = document.createElementNS(NS, tag); for (var k in atr) e.setAttribute(k, atr[k]); if (pai) pai.appendChild(e); return e; }
+  function txt(x, y, texto, atr, pai) { var t = sv("text", Object.assign({ x: x, y: y }, atr || {}), pai); t.textContent = texto; return t; }
+  var anuncio = document.getElementById("anuncio");
+
+  // ---------- dica flutuante ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 14; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  // Liga mouse, toque e setas do teclado a um gráfico: escolher(i) devolve {x, y (na tela), linhas}
+  function ligarCursor(caixa, svg, n, indicePorX, escolher, sair) {
+    var atual = -1;
+    function ir(i, doTeclado) {
+      atual = Math.max(0, Math.min(n - 1, i));
+      var r = escolher(atual);
+      caixa.classList.add("mirando");
+      mostrarDica(r.linhas, r.x, r.y);
+      if (doTeclado) anuncio.textContent = r.linhas.join(". ");
+    }
+    function fora() { caixa.classList.remove("mirando"); esconderDica(); if (sair) sair(); }
+    svg.addEventListener("pointermove", function (e) { var b = svg.getBoundingClientRect(); ir(indicePorX(e.clientX - b.left)); });
+    svg.addEventListener("pointerdown", function (e) { var b = svg.getBoundingClientRect(); ir(indicePorX(e.clientX - b.left)); });
+    svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") fora(); });
+    svg.addEventListener("blur", fora);
+    svg.addEventListener("keydown", function (e) {
+      var passo = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (e.key === "Home") { e.preventDefault(); ir(0, true); }
+      else if (e.key === "End") { e.preventDefault(); ir(n - 1, true); }
+      else if (passo) { e.preventDefault(); ir(atual < 0 ? (passo > 0 ? 0 : n - 1) : atual + passo * (e.shiftKey ? 12 : 1), true); }
+    });
+  }
+
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.indice || b.dataset.visao || b.dataset.ano);
+      });
+    });
+  }
+  function marcarBotoes(grupo, valor, campo) {
+    grupo.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset[campo] === String(valor) ? "true" : "false"); });
+  }
+  function redesenharAoMudarTamanho(caixa, desenhar) {
+    var largura = 0, pendente = false;
+    new ResizeObserver(function () {
+      if (pendente) return; pendente = true;
+      requestAnimationFrame(function () { pendente = false; if (caixa.clientWidth !== largura) { largura = caixa.clientWidth; desenhar(false); } });
+    }).observe(caixa);
+  }
+  function passoY(max) { return max > 1200 ? 500 : max > 600 ? 250 : max > 20 ? 5 : max > 8 ? 2 : 1; }
+
+  // ---------- 1. serrote + ano de partida ----------
+  var M = D.mensal, PART = {};
+  D.partida.forEach(function (p) { PART[p.ano] = p; });
+  var estado = { ano: 1994, indice: "ipca" };
+  var caixaS = document.getElementById("graf-serrote"), primeiraS = true;
+
+  function desenharSerrote(animar) {
+    var campo = estado.indice === "ipca" ? "valor_real" : "valor_real_inpc";
+    var W = caixaS.clientWidth, H = W < 560 ? 250 : 330;
+    var esq = W < 560 ? 44 : 56, dir = 12, cima = 26, baixo = 26;
+    var max = Math.max.apply(null, M.map(function (m) { return m[campo]; }));
+    var passo = passoY(max), topoY = Math.ceil(max * 1.08 / passo) * passo;
+    var X = function (i) { return esq + (W - esq - dir) * i / (M.length - 1); };
+    var Y = function (v) { return cima + (H - cima - baixo) * (1 - v / topoY); };
+    var p = PART[estado.ano], iP = M.findIndex(function (m) { return m.mes === p.mes_partida; });
+    var nivel = p[estado.indice === "ipca" ? "partida_real_ipca" : "partida_real_inpc"];
+
+    caixaS.textContent = "";
+    var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: "0", role: "img",
+      "aria-label": "Salário mínimo de cada mês em reais de " + D.fim + " pelo " + estado.indice.toUpperCase() + ", de " + rotMes(M[0].mes) + " a " + D.fim + ". Partida em " + rotMes(p.mes_partida) + ". Use as setas para ler mês a mês." }, caixaS);
+    for (var v = 0; v <= topoY; v += passo) {
+      sv("line", { x1: esq, x2: W - dir, y1: Y(v), y2: Y(v), class: v === 0 ? "zero" : "grade" }, svg);
+      txt(esq - 6, Y(v) + 4, v === 0 ? RS + "0" : RS + num(v), { "text-anchor": "end" }, svg);
+    }
+    var cada = W < 560 ? 8 : 4;
+    M.forEach(function (m, i) {
+      var a = +m.mes.slice(0, 4);
+      if (m.mes.slice(5) === "01" && a % cada === 0) txt(X(i), H - 6, String(a), { "text-anchor": "middle" }, svg);
+    });
+    function caminho(de, ate) {
+      var d = "";
+      for (var i = de; i <= ate; i++) d += (i === de ? "M" : "L") + X(i).toFixed(1) + " " + Y(M[i][campo]).toFixed(1);
+      return d;
+    }
+    if (iP > 0) sv("path", { d: caminho(0, iP), class: "linha-antes" }, svg);
+    sv("path", { d: caminho(iP, M.length - 1) + "L" + X(M.length - 1) + " " + Y(0) + "L" + X(iP) + " " + Y(0) + "Z", class: "area" }, svg);
+    var linha = sv("path", { d: caminho(iP, M.length - 1), class: "linha-depois" }, svg);
+    sv("line", { x1: X(iP), x2: W - dir, y1: Y(nivel), y2: Y(nivel), class: "nivel" }, svg);
+    var fimV = M[M.length - 1][campo];
+    sv("circle", { cx: X(M.length - 1), cy: Y(fimV), r: 4.5, class: "ponto-fim" }, svg);
+    txt(X(M.length - 1), Y(fimV) - 10, reais(fimV, 0), { "text-anchor": "end", class: "rotulo-forte" }, svg);
+    var rotP = txt(X(iP), Y(nivel) + 20, "partida: " + reais(nivel, 0), { "text-anchor": iP > M.length * 0.7 ? "end" : "start", class: "rotulo-forte" }, svg);
+    if (iP > M.length * 0.7) rotP.setAttribute("x", X(iP) - 8); else rotP.setAttribute("x", X(iP) + 8);
+    sv("circle", { cx: X(iP), cy: Y(nivel), r: 7, class: "ponto-partida" }, svg);
+    var cur = sv("line", { y1: cima, y2: H - baixo, class: "cursor" }, svg);
+    var curP = sv("circle", { r: 5, class: "cursor-ponto" }, svg);
+
+    if (animar && !calmo) {
+      var comp = linha.getTotalLength();
+      linha.style.strokeDasharray = comp; linha.style.setProperty("--comp", comp); linha.classList.add("desenha");
+    }
+    ligarCursor(caixaS, svg, M.length,
+      function (x) { return Math.round((x - esq) / (W - esq - dir) * (M.length - 1)); },
+      function (i) {
+        var m = M[i], b = svg.getBoundingClientRect();
+        cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i));
+        curP.setAttribute("cx", X(i)); curP.setAttribute("cy", Y(m[campo]));
+        return { x: b.left + X(i), y: b.top + Y(m[campo]), linhas: [rotMes(m.mes),
+          "Salário no mês: " + reais(m.valor_nominal),
+          "Em reais de " + D.fim + ": " + reais(m[campo]) + " (" + estado.indice.toUpperCase() + ")"] };
+      });
+  }
+
+  var heroiNum = document.getElementById("heroi-num");
+  function atualizarHeroi() {
+    var p = PART[estado.ano], ip = estado.indice === "ipca";
+    var vezes = ip ? p.vezes_real_ipca : p.vezes_real_inpc, ganho = ip ? p.ganho_real_ipca_pct : p.ganho_real_inpc_pct;
+    var real = ip ? p.partida_real_ipca : p.partida_real_inpc, acum = ip ? p.ipca_acum_pct : p.inpc_acum_pct;
+    var ind = ip ? "IPCA" : "INPC", fimNominal = M[M.length - 1].valor_nominal;
+    heroiNum.textContent = num(vezes, 2);
+    heroiNum.appendChild(el("small", null, "vezes"));
+    if (!calmo) { heroiNum.classList.remove("muda"); void heroiNum.offsetWidth; heroiNum.classList.add("muda"); }
+    var base = rotMes(p.mes_partida) + " (" + reais(p.salario_partida) + ", ou " + reais(real) + " em preços de " + D.fim + " pelo " + ind + ")";
+    document.getElementById("heroi-frase").textContent = ganho >= 0
+      ? "O salário de " + D.fim + " (" + reais(fimNominal) + ") compra " + num(vezes, 2) + " vezes o de " + base + ". Ganho real de " + num(ganho, 0) + "%."
+      : "O salário de " + D.fim + " (" + reais(fimNominal) + ") compra " + num(Math.abs(ganho), 1) + "% menos que o de " + base + ": a inflação do ano corre até o próximo reajuste.";
+    document.getElementById("heroi-nota").textContent = "No mesmo período, o " + ind + " acumulou " + num(acum, 0) + "%.";
+    document.getElementById("serrote-sub").textContent = "Corrigido pelo " + ind + ". Passe o mouse, toque ou use as setas do teclado no gráfico.";
+    document.getElementById("ano-saida").textContent = estado.ano;
+  }
+  var regua = document.getElementById("ano-partida"), atalhos = document.querySelector(".atalhos");
+  regua.min = D.partida[0].ano; regua.max = D.partida[D.partida.length - 1].ano;
+  function mudarAno(a) {
+    estado.ano = +a; regua.value = a; marcarBotoes(atalhos, a, "ano");
+    regua.setAttribute("aria-valuetext", "Partida em " + rotMes(PART[a].mes_partida));
+    atualizarHeroi(); desenharSerrote(false);
+  }
+  regua.addEventListener("input", function () { mudarAno(regua.value); });
+  alternar(atalhos, mudarAno);
+  alternar(document.getElementById("indice-partida"), function (v) { estado.indice = v; atualizarHeroi(); desenharSerrote(false); });
+
+  // ---------- barras verticais (com valores negativos) ----------
+  // itens: [{rotulo, valor, classe, linhas:[...], marca}]
+  function desenharBarras(caixa, itens, opcoes, animar) {
+    var W = caixa.clientWidth, H = W < 560 ? 240 : 300;
+    var esq = 40, dir = 8, cima = 22, baixo = 26;
+    var vals = itens.map(function (i) { return i.valor; });
+    var maxV = Math.max(0, Math.max.apply(null, vals)), minV = Math.min(0, Math.min.apply(null, vals));
+    var passo = passoY(Math.max(maxV, -minV));
+    var topo = Math.ceil(maxV * 1.12 / passo) * passo || passo, fundo = Math.floor(minV * 1.12 / passo) * passo;
+    var Y = function (v) { return cima + (H - cima - baixo) * (topo - v) / (topo - fundo); };
+    var faixa = (W - esq - dir) / itens.length, larg = Math.max(3, Math.min(28, faixa - 2));
+    var X = function (i) { return esq + faixa * i + (faixa - larg) / 2; };
+    caixa.textContent = "";
+    var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: "0", role: "img", "aria-label": opcoes.descricao + " Use as setas para ler barra a barra." }, caixa);
+    var defs = sv("defs", {}, svg), pad = sv("pattern", { id: "listras", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    sv("rect", { width: 5, height: 5, fill: "#E1E5DE" }, pad); sv("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: "#7D8696", "stroke-width": 2 }, pad);
+    for (var v = fundo; v <= topo + 1e-9; v += passo) {
+      sv("line", { x1: esq, x2: W - dir, y1: Y(v), y2: Y(v), class: Math.abs(v) < 1e-9 ? "zero" : "grade" }, svg);
+      txt(esq - 6, Y(v) + 4, (v > 0 && !opcoes.semSinal ? "+" : "") + num(v) + "%", { "text-anchor": "end" }, svg);
+    }
+    var cada = Math.ceil(itens.length / Math.max(4, Math.floor((W - esq) / (opcoes.larguraRotulo || 46))));
+    var barras = [];
+    itens.forEach(function (it, i) {
+      var y0 = Y(0), y1 = Y(it.valor);
+      var r = sv("rect", { x: X(i), y: Math.min(y0, y1), width: larg, height: Math.max(1, Math.abs(y1 - y0)), rx: 2, class: it.classe }, svg);
+      if (animar && !calmo) { r.style.transformOrigin = it.valor >= 0 ? "bottom" : "top"; r.classList.add("cresce"); r.style.animationDelay = Math.min(i * 16, 420) + "ms"; }
+      barras.push(r);
+      if (it.mostrarValor && faixa >= 18) txt(X(i) + larg / 2, it.valor >= 0 ? y1 - 5 : y1 + 13, opcoes.semSinal ? num(it.valor, 1) : sinal(it.valor, 1), { "text-anchor": "middle", class: "rotulo-forte", "font-size": "11" }, svg);
+      if (i % cada === 0) txt(X(i) + larg / 2, H - 6, it.rotulo, { "text-anchor": "middle" }, svg);
+    });
+    if (opcoes.media !== undefined) sv("line", { x1: esq, x2: W - dir, y1: Y(opcoes.media), y2: Y(opcoes.media), class: "media" }, svg);
+    var ativa = null;
+    ligarCursor(caixa, svg, itens.length,
+      function (x) { return Math.floor((x - esq) / faixa); },
+      function (i) {
+        if (ativa) ativa.classList.remove("barra-ativa");
+        ativa = barras[i]; ativa.classList.add("barra-ativa");
+        var b = svg.getBoundingClientRect(), it = itens[i];
+        return { x: b.left + X(i) + larg / 2, y: b.top + Math.min(Y(0), Y(it.valor)), linhas: it.linhas };
+      },
+      function () { if (ativa) ativa.classList.remove("barra-ativa"); });
+  }
+
+  // ---------- 2. ganho real por ano ----------
+  var estadoAnos = "inpc", caixaA = document.getElementById("graf-anos");
+  function desenharAnos(animar) {
+    var ip = estadoAnos === "ipca", campo = ip ? "ganho_real_ipca_pct" : "ganho_real_inpc_pct";
+    document.getElementById("anos-titulo").innerHTML = "";
+    var tA = document.getElementById("anos-titulo");
+    tA.appendChild(document.createTextNode("Ganho real de cada ano de reajuste, descontado o " + (ip ? "IPCA" : "INPC")));
+    tA.appendChild(el("span", null, "Em %. Passe o mouse, toque ou use as setas do teclado."));
+    desenharBarras(caixaA, D.por_ano.map(function (a) {
+      var g = a[campo], cls = g > 0.05 ? "barra-ganho" : g < -0.05 ? "barra-perda" : "barra-repos";
+      var res = g > 0.05 ? "ganho real" : g < -0.05 ? "perda real" : "só repôs a inflação";
+      return { rotulo: String(a.ano), valor: g, classe: cls, mostrarValor: Math.abs(g) >= 8,
+        linhas: [String(a.ano) + ": " + res + " de " + sinal(g, 1) + "%",
+          "Aumento de " + num(a.aumento_nominal_pct, 1) + "% contra INPC de " + num(a.inpc_pct, 1) + "% em " + a.meses_cobertos + " meses",
+          (a.reajustes > 1 ? a.reajustes + " reajustes no ano" : "1 reajuste no ano") + " · valor final " + reais(a.valor_final, 0)] };
+    }), { descricao: "Ganho real de cada ano de reajuste, de " + D.por_ano[0].ano + " a " + D.por_ano[D.por_ano.length - 1].ano + ", descontado o " + (ip ? "IPCA." : "INPC."), larguraRotulo: 40 }, animar);
+  }
+  alternar(document.getElementById("indice-anos"), function (v) { estadoAnos = v; desenharAnos(false); });
+
+  // ---------- 3. perda entre reajustes ----------
+  var estadoCiclos = "2010", caixaC = document.getElementById("graf-ciclos");
+  var MEDIA_2010 = 5.0;
+  function desenharCiclos(animar) {
+    var so2010 = estadoCiclos === "2010";
+    var lista = D.ciclos.filter(function (c) { return !so2010 || c.inicio >= "2010-01"; });
+    var tC = document.getElementById("ciclos-titulo"); tC.textContent = "";
+    tC.appendChild(document.createTextNode("Perda de poder de compra do primeiro ao último mês de cada valor (IPCA)"));
+    tC.appendChild(el("span", null, lista.length + " ciclos, pelo mês do reajuste que abriu cada um. Passe o mouse, toque ou use as setas."));
+    document.querySelectorAll("#ciclos-legenda .so-2010").forEach(function (li) { li.hidden = !so2010; });
+    desenharBarras(caixaC, lista.map(function (c) {
+      var meses = (+c.fim.slice(0, 4) - +c.inicio.slice(0, 4)) * 12 + (+c.fim.slice(5) - +c.inicio.slice(5)) + 1;
+      var mm = +c.inicio.slice(5), aa = c.inicio.slice(2, 4);
+      return { rotulo: so2010 ? (mm === 1 ? aa : MESES[mm - 1] + "/" + aa) : c.inicio.slice(0, 4), valor: Math.abs(c.perda_real_pct),
+        classe: c.em_curso ? "barra-curso" : "barra-perda", mostrarValor: so2010,
+        linhas: ["Valor de " + reais(c.valor, 0) + (c.em_curso ? " (ainda em curso)" : ""),
+          rotMes(c.inicio) + " a " + rotMes(c.fim) + " (" + meses + (meses === 1 ? " mês" : " meses") + ")",
+          "Perda de " + num(Math.abs(c.perda_real_pct), 1) + "%: de " + reais(c.real_inicio, 0) + " para " + reais(c.real_fim, 0) + " em reais de " + D.fim] };
+    }), { descricao: "Perda de poder de compra em cada ciclo entre reajustes" + (so2010 ? ", desde 2010." : ", desde 1994."),
+          media: so2010 ? MEDIA_2010 : undefined, larguraRotulo: so2010 ? 44 : 46, semSinal: true }, animar);
+  }
+  alternar(document.getElementById("visao-ciclos"), function (v) { estadoCiclos = v; desenharCiclos(false); });
+
+  // ---------- tabelas ordenáveis (as linhas já vêm no HTML) ----------
+  document.querySelectorAll("table.ordenavel").forEach(function (tabela) {
+    var corpo = tabela.tBodies[0], ths = tabela.querySelectorAll("thead th"), estadoT = { col: -1, asc: true };
+    ths.forEach(function (th, c) {
+      th.querySelector("button").addEventListener("click", function () {
+        estadoT.asc = estadoT.col === c ? !estadoT.asc : true;
+        estadoT.col = c;
+        var linhas = Array.prototype.slice.call(corpo.rows);
+        linhas.sort(function (a, b) {
+          var x = a.cells[c].dataset.v, y = b.cells[c].dataset.v, nx = parseFloat(x), ny = parseFloat(y);
+          var cmp = isNaN(nx) || isNaN(ny) || /-\d\d$/.test(x) ? x.localeCompare(y) : nx - ny;
+          return estadoT.asc ? cmp : -cmp;
+        });
+        linhas.forEach(function (l) { corpo.appendChild(l); });
+        ths.forEach(function (o, k) {
+          if (k === c) o.setAttribute("aria-sort", estadoT.asc ? "ascending" : "descending"); else o.removeAttribute("aria-sort");
+          o.querySelector(".seta").textContent = k === c ? (estadoT.asc ? "▲" : "▼") : "";
+        });
+      });
+    });
+  });
+
+  // primeira pintura: desenha com animação e redesenha (sem animação) ao mudar a largura
+  atualizarHeroi();
+  desenharSerrote(true); desenharAnos(true); desenharCiclos(true);
+  redesenharAoMudarTamanho(caixaS, desenharSerrote);
+  redesenharAoMudarTamanho(caixaA, desenharAnos);
+  redesenharAoMudarTamanho(caixaC, desenharCiclos);
+})();
+</script>
+</body>
+</html>

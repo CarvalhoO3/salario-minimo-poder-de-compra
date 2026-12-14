@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poder de compra do salário mínimo desde o real | Luan Carvalho</title>
+<meta name="description" content="Painel com o salário mínimo de $mes_inicio a $mes_fim corrigido pela inflação: ganho real desde qualquer ano, cada reajuste contra o INPC e a perda entre um reajuste e outro.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: a régua do ano de partida, que move o ponto amarelo
+   no serrote e recalcula o ganho real. */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --marca-texto: #F2C230;
+  --repos: #7D8696;
+  --perda: #B8432F;
+  --perda-texto: #9A3422;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --heroi: clamp(3.5rem, 2.4rem + 5vw, 6.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só nas colunas da tabela (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 56rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 18ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 54ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Assinatura: régua do ano de partida + serrote */
+.partida { margin: 2.25rem 0 0; padding: clamp(1rem, 0.75rem + 1.5vw, 2rem); background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.partida-grade { display: grid; gap: 1.5rem 2.5rem; }
+@media (min-width: 62rem) { .partida-grade { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+.partida h2 { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; margin-bottom: 1rem; }
+.regua { display: grid; gap: 0.35rem; margin-bottom: 0.9rem; }
+.regua label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.regua-linha { display: flex; align-items: center; gap: 0.75rem; }
+.regua output { min-width: 3.4ch; font-size: 1.375rem; font-weight: 750; letter-spacing: -0.02em; }
+input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--cobalto); cursor: pointer; background: transparent; }
+.rotulo-mini { margin: 0 0 0.35rem; font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.atalhos { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 1rem; }
+#indice-partida { margin-bottom: 1.25rem; }
+.heroi { padding: 1rem 0 0; border-top: 1px solid var(--linha); }
+.heroi-num { display: block; font-size: var(--heroi); font-weight: 780; letter-spacing: -0.055em; line-height: 0.95; }
+.heroi-num small { font-size: 0.3em; letter-spacing: -0.01em; font-weight: 650; margin-left: 0.15em; }
+.heroi-num.muda { animation: piscar 600ms var(--saida); }
+@keyframes piscar { from { color: var(--cobalto); } to { color: var(--tinta); } }
+.heroi-frase { margin: 0.75rem 0 0; font-size: 1.0625rem; line-height: 1.5; max-width: 40ch; }
+.heroi-nota { margin: 0.6rem 0 0; font-size: var(--mini); color: var(--grafite); max-width: 44ch; }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0 1rem; margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 30ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao > *, .feito dd, .partida-grade > * { min-width: 0; }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.5rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.85rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+
+/* Gráficos em SVG desenhados no navegador */
+.grafico { position: relative; width: 100%; min-height: 15rem; touch-action: pan-y; }
+.grafico svg { display: block; width: 100%; overflow: visible; }
+.grafico svg:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 4px; }
+.grafico text { font-family: var(--fonte); font-size: 12px; fill: var(--grafite); }
+.grafico .rotulo-forte { fill: var(--tinta); font-weight: 700; }
+.grafico .grade { stroke: var(--linha); stroke-width: 1; }
+.grafico .zero { stroke: var(--tinta); stroke-width: 1.25; }
+.grafico .linha-antes { fill: none; stroke: var(--repos); stroke-width: 1.5; }
+.grafico .linha-depois { fill: none; stroke: var(--cobalto); stroke-width: 2; stroke-linejoin: round; }
+.grafico .area { fill: var(--cobalto); opacity: 0.08; }
+.grafico .nivel { stroke: var(--tinta); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.grafico .ponto-partida { fill: var(--marca-texto); stroke: var(--tinta); stroke-width: 2; }
+.grafico .ponto-fim { fill: var(--tinta); }
+.grafico .cursor { stroke: var(--tinta); stroke-width: 1; opacity: 0; transition: opacity 120ms; }
+.grafico .cursor-ponto { fill: var(--folha); stroke: var(--tinta); stroke-width: 2; opacity: 0; transition: opacity 120ms; }
+.grafico.mirando .cursor, .grafico.mirando .cursor-ponto { opacity: 1; }
+.grafico .barra-ganho { fill: var(--cobalto); }
+.grafico .barra-perda { fill: var(--perda); }
+.grafico .barra-repos { fill: var(--repos); }
+.grafico .barra-curso { fill: url(#listras); stroke: var(--repos); stroke-width: 1; }
+.grafico .barra-ativa { stroke: var(--tinta); stroke-width: 2; }
+.grafico .media { stroke: var(--tinta); stroke-width: 2; stroke-dasharray: 6 4; }
+.cresce { transform-box: fill-box; animation: crescer 640ms var(--saida) both; }
+@keyframes crescer { from { transform: scaleY(0); } to { transform: none; } }
+.desenha { animation: tracar 1100ms var(--saida) both; }
+@keyframes tracar { from { stroke-dashoffset: var(--comp); } to { stroke-dashoffset: 0; } }
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0.75rem 0 0; padding: 0; list-style: none; font-size: var(--mini); color: var(--grafite); }
+.legenda li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda li[hidden] { display: none; }
+.legenda i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda i.tracejado { width: 1.1rem; height: 0; border-top: 2px dashed var(--tinta); border-radius: 0; }
+.legenda i.redondo { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--marca-texto); box-shadow: inset 0 0 0 2px var(--tinta); }
+.legenda i.listrado { background: repeating-linear-gradient(135deg, var(--papel-2) 0 3px, var(--repos) 3px 4.5px); box-shadow: inset 0 0 0 1px var(--repos); }
+.dica-teclado { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; white-space: nowrap; }
+td.neg { color: var(--perda-texto); font-weight: 650; }
+tbody tr:hover { background: var(--papel); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* O que observar */
+.observar { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: obs; }
+.observar li { position: relative; padding: 1.1rem 0 1.1rem 2.6rem; border-top: 1px solid var(--linha); counter-increment: obs; }
+.observar li:last-child { border-bottom: 1px solid var(--linha); }
+.observar li::before { content: counter(obs); position: absolute; left: 0; top: 1.05rem; width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--marca-texto); font-weight: 750; font-size: var(--pequeno); }
+.observar strong { display: block; margin-bottom: 0.25rem; }
+.observar p { margin: 0; color: var(--grafite); }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+pre { margin: 0.75rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: var(--papel); border-radius: var(--raio); font-size: 0.8125rem; line-height: 1.5; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.aviso { margin: 1.25rem 0 0; padding: 0.85rem 1rem; border-left: 4px solid var(--marca-texto); background: var(--folha); font-size: var(--pequeno); max-width: none; }
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .regua, .atalhos, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#reajustes">Reajustes</a></li>
+      <li class="nav-secao"><a href="#ciclos">Dentro do ano</a></li>
+      <li class="nav-secao"><a href="#tabela">Tabela</a></li>
+      <li class="nav-secao"><a href="#como-foi-feito">Como foi feito</a></li>
+      <li><a href="https://github.com/CarvalhoO3/salario-minimo-poder-de-compra">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Análise de dados · Banco Central (SGS) · $mes_inicio a $mes_fim</p>
+    <h1 id="titulo">Quanto o salário mínimo ganhou de poder de compra desde o real</h1>
+    <p class="lide">Descontada a inflação, o salário mínimo de $mes_fim ($salario_fim) <span class="grifo">compra $vezes_real_desde_inicio vezes o de $mes_inicio</span>, um ganho real de $ganho_real_desde_inicio% pelo IPCA. O ganho não veio igual todo ano: foram $anos_ganho anos com ganho real, $anos_perda com perda e $anos_reposicao que só repuseram a inflação.</p>
+
+    <div class="partida" role="group" aria-labelledby="partida-titulo">
+      <div class="partida-grade">
+        <div>
+          <h2 id="partida-titulo">Escolha o ano de partida</h2>
+          <div class="so-com-js">
+            <div class="regua">
+              <label for="ano-partida">Ano de partida (primeiro mês do ano)</label>
+              <div class="regua-linha">
+                <input type="range" id="ano-partida" min="1994" max="2026" step="1" value="1994" aria-describedby="heroi-frase">
+                <output id="ano-saida" for="ano-partida">1994</output>
+              </div>
+            </div>
+            <p class="rotulo-mini" id="atalhos-rotulo">Atalhos</p>
+            <div class="atalhos" role="group" aria-labelledby="atalhos-rotulo">
+              <button type="button" class="chip" data-ano="1994" aria-pressed="true">1994</button>
+              <button type="button" class="chip" data-ano="2000" aria-pressed="false">2000</button>
+              <button type="button" class="chip" data-ano="2010" aria-pressed="false">2010</button>
+              <button type="button" class="chip" data-ano="2020" aria-pressed="false">2020</button>
+            </div>
+            <p class="rotulo-mini" id="indice-rotulo">Corrigir pela inflação do</p>
+            <fieldset class="alternar" id="indice-partida" aria-labelledby="indice-rotulo">
+              <legend>Índice de inflação usado na correção</legend>
+              <button type="button" class="chip" data-indice="ipca" aria-pressed="true">IPCA (oficial)</button>
+              <button type="button" class="chip" data-indice="inpc" aria-pressed="false">INPC (o da regra)</button>
+            </fieldset>
+          </div>
+          <div class="heroi" aria-live="polite">
+            <span class="heroi-num" id="heroi-num">$vezes_real_desde_inicio<small>vezes</small></span>
+            <p class="heroi-frase" id="heroi-frase">O salário de $mes_fim ($salario_fim) compra $vezes_real_desde_inicio vezes o de $mes_inicio ($salario_inicio, ou $salario_inicio_real em preços de $mes_fim pelo IPCA). Ganho real de $ganho_real_desde_inicio%.</p>
+            <p class="heroi-nota" id="heroi-nota">No mesmo período, o IPCA acumulou $ipca_acum_desde_inicio%.</p>
+          </div>
+        </div>
+        <div>
+          <p class="painel-titulo so-com-js" id="serrote-titulo">Salário mínimo de cada mês, em reais de $mes_fim<span id="serrote-sub">Corrigido pelo IPCA. Passe o mouse, toque ou use as setas do teclado no gráfico.</span></p>
+          <div class="grafico so-com-js" id="graf-serrote"></div>
+          <ul class="legenda so-com-js">
+            <li><i class="redondo"></i>ponto de partida</li>
+            <li><i class="tracejado"></i>nível da partida, em reais de hoje</li>
+            <li><i style="background: var(--cobalto)"></i>depois da partida</li>
+            <li><i style="background: var(--repos)"></i>antes da partida</li>
+          </ul>
+          <img class="reserva-img" src="graficos/valor_real_mensal.png" alt="Salário mínimo de cada mês em reais de $mes_fim, corrigido pelo IPCA, de $mes_inicio a $mes_fim: sobe a cada reajuste e cai mês a mês com a inflação." loading="lazy">
+          <details class="ver-tabela">
+            <summary>Ver o valor de cada ano em tabela</summary>
+            <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Salário de cada ano em reais de hoje, com rolagem">
+              <table class="ordenavel" id="tab-anual">
+                <caption class="so-leitor">Salário mínimo médio de cada ano em reais de $mes_fim (IPCA). Use os botões do cabeçalho para ordenar.</caption>
+                <thead><tr>
+                  <th scope="col"><button type="button">Ano<span class="seta" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="num"><button type="button">Valor no fim do ano<span class="seta" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="num"><button type="button">Média em reais de hoje<span class="seta" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="num"><button type="button">% do valor de hoje<span class="seta" aria-hidden="true"></span></button></th>
+                </tr></thead>
+                <tbody>
+$anual_linhas
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <ul class="indicadores" aria-label="Indicadores do período">
+      <li><span class="ind-rotulo">Desde $mes_inicio</span><span class="ind-valor">$vezes_real_desde_inicio<small>vezes</small></span><span class="ind-contexto">Ganho real de $ganho_real_desde_inicio%. O valor nominal subiu $vezes_nominal vezes e o IPCA acumulou $ipca_acum_desde_inicio%.</span></li>
+      <li><span class="ind-rotulo">Desde jan/2000</span><span class="ind-valor">$vezes_real_desde_2000<small>vezes</small></span><span class="ind-contexto">Ganho real de $ganho_real_desde_2000%, com IPCA acumulado de $ipca_acum_desde_2000%. Um ponto de partida sem o efeito da troca de moeda.</span></li>
+      <li><span class="ind-rotulo">Anos com ganho real</span><span class="ind-valor">$anos_ganho<small>de $anos_total</small></span><span class="ind-contexto">$anos_perda anos com perda e $anos_reposicao que só repuseram o INPC do período.</span></li>
+      <li><span class="ind-rotulo">Perda dentro do ano</span><span class="ind-valor">$perda_media_2010<small>%</small></span><span class="ind-contexto">Média de $ciclos_2010 anos (2010 a $ciclo_2010_ultimo) entre janeiro e dezembro, cerca de $perda_media_2010_reais por mês sobre o salário de hoje.</span></li>
+    </ul>
+  </section>
+
+  <section class="secao" id="reajustes" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">Cada reajuste repôs a inflação?</h2>
+      <p class="resposta">Na maioria dos anos, sim, e com sobra: <strong>$anos_ganho de $anos_total anos</strong> tiveram ganho real. O maior foi em $maior_ganho_ano ($maior_ganho_pct%) e o pior resultado, em $menor_ano ($menor_pct%).</p>
+      <p class="apoio">Somando os anos, o ganho real foi de $ganho_1995_2004% em 1995-2004, $ganho_2005_2014% em 2005-2014 e $ganho_2015_2024% em 2015-2024. Os anos com perda foram $lista_anos_perda.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="indice-anos">
+          <legend>Inflação usada no ganho de cada ano</legend>
+          <button type="button" class="chip" data-indice="inpc" aria-pressed="true">Contra o INPC</button>
+          <button type="button" class="chip" data-indice="ipca" aria-pressed="false">Contra o IPCA</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="anos-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-anos"></div>
+      <ul class="legenda so-com-js">
+        <li><i style="background: var(--cobalto)"></i>ganho real</li>
+        <li><i style="background: var(--repos)"></i>só repôs a inflação (entre -0,05% e +0,05%)</li>
+        <li><i style="background: var(--perda)"></i>perda real</li>
+      </ul>
+      <img class="reserva-img" src="graficos/ganho_real_por_ano.png" alt="Ganho real de cada ano de reajuste descontado o INPC, de $ano_primeiro a $ano_ultimo: $anos_ganho anos com ganho, $anos_perda com perda e $anos_reposicao só com reposição." loading="lazy">
+      <p class="nota-tabela">A inflação de cada ano é a dos meses em que o valor anterior valeu. 1994 compara só o reajuste de set/1994; 2026 vai até $mes_fim.</p>
+    </div>
+  </section>
+
+  <section class="secao" id="ciclos" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s2">Quanto o salário perde entre um reajuste e outro?</h2>
+      <p class="resposta">O valor fica parado e a inflação corre. Desde 2010, com reajuste todo janeiro, o salário chegou a dezembro valendo em média <strong>$perda_media_2010% menos</strong> do que em janeiro, cerca de $perda_media_2010_reais por mês sobre o valor de hoje.</p>
+      <p class="apoio">A perda nesses $ciclos_2010 anos variou de $perda_2010_min% a $perda_2010_max%. No ciclo atual, de $em_curso_inicio a $em_curso_fim, já é de $em_curso_perda%.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-ciclos">
+          <legend>Ciclos mostrados</legend>
+          <button type="button" class="chip" data-visao="2010" aria-pressed="true">Desde 2010</button>
+          <button type="button" class="chip" data-visao="todos" aria-pressed="false">Todos desde 1994</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="ciclos-titulo" aria-live="polite"></p>
+      <div class="grafico so-com-js" id="graf-ciclos"></div>
+      <ul class="legenda so-com-js" id="ciclos-legenda">
+        <li><i style="background: var(--perda)"></i>perda do primeiro ao último mês do valor</li>
+        <li><i class="listrado"></i>ciclo ainda em curso</li>
+        <li class="so-2010"><i class="tracejado"></i>média dos ciclos de janeiro a dezembro, 2010 a $ciclo_2010_ultimo: $perda_media_2010%</li>
+      </ul>
+      <img class="reserva-img" src="graficos/perda_entre_reajustes.png" alt="Perda de poder de compra entre um reajuste e o seguinte, pelo IPCA, nos ciclos desde 2010: média de $perda_media_2010%." loading="lazy">
+    </div>
+  </section>
+
+  <section class="secao" id="tabela" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Ferramenta</span>
+      <h2 id="s3">Os $reajustes_total reajustes, um a um</h2>
+      <p class="resposta">Cada mudança de valor desde $mes_inicio, com o aumento e a inflação dos meses em que o valor antigo valeu.</p>
+      <p class="apoio so-com-js">Toque no nome de uma coluna para ordenar. Ordene por "Ganho real" para ver primeiro os reajustes que ficaram abaixo da inflação.</p>
+    </div>
+    <div class="painel">
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Reajustes do salário mínimo, com rolagem">
+        <table class="ordenavel" id="tab-reajustes">
+          <caption class="so-leitor">Os $reajustes_total reajustes do salário mínimo desde $mes_inicio. Use os botões do cabeçalho para ordenar.</caption>
+          <thead><tr>
+            <th scope="col"><button type="button">Mês<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Valor antigo<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Valor novo<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Meses no valor antigo<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Aumento<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">INPC do período<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Ganho real (INPC)<span class="seta" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num"><button type="button">Ganho real (IPCA)<span class="seta" aria-hidden="true"></span></button></th>
+          </tr></thead>
+          <tbody>
+$reajustes_linhas
+          </tbody>
+        </table>
+      </div>
+      <p class="nota-tabela">Em vermelho, os reajustes que ficaram abaixo da inflação do período. Em 2011, 2020 e 2023 houve dois reajustes no ano.</p>
+    </div>
+  </section>
+
+  <section class="secao" id="observar" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Recomendação</span>
+      <h2 id="s4">O que observar no orçamento</h2>
+      <p class="apoio">Usos práticos dos números acima para quem planeja gastos ou custos ligados ao salário mínimo.</p>
+    </div>
+    <div>
+      <ol class="observar">
+        <li><strong>Na casa: planejar pelo poder de compra de dezembro, não pelo de janeiro.</strong><p>O valor em reais é o mesmo o ano todo, mas de 2010 a $ciclo_2010_ultimo ele chegou ao fim do ano valendo em média $perda_media_2010% menos, cerca de $perda_media_2010_reais por mês sobre o salário de hoje. Gastos fixos que sobem com a inflação pesam mais no fim do ano.</p></li>
+        <li><strong>Na empresa: estimar o custo do ano seguinte assim que sai o INPC de novembro.</strong><p>Folha, benefícios e contratos ligados ao salário mínimo mudam em janeiro. Nos últimos 3 anos o reajuste ficou entre $nominal_ultimos_min% e $nominal_ultimos_max%. A regra atual soma o INPC de 12 meses até novembro com o crescimento do PIB de dois anos antes, com limites para o ganho real de 2025 a 2030.</p></li>
+      </ol>
+      <p class="aviso">Análise de dados históricos, não é recomendação de investimento. Os números são descritos por ano, sem comparar regras nem atribuir resultados a governos.</p>
+    </div>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s5">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por consultas SQL que o analise.py roda num banco SQLite.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd>Banco Central do Brasil, <a href="https://www3.bcb.gov.br/sgspub/">Sistema Gerenciador de Séries Temporais (SGS)</a>: série 1619 (salário mínimo), 433 (IPCA mensal) e 188 (INPC mensal). O IPCA e o INPC são calculados pelo IBGE.</dd></div>
+        <div><dt>Licença</dt><dd>Séries do SGS publicadas no <a href="https://dadosabertos.bcb.gov.br">Portal de Dados Abertos do BC</a> com a licença ODbL; vale também os <a href="https://www.bcb.gov.br/acessoinformacao/politicaprivacidade">Termos de Uso do BC</a>, que permitem reprodução citando a fonte. Para os índices do IBGE, o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a> garante reuso livre dos dados abertos federais.</dd></div>
+        <div><dt>Período</dt><dd>$mes_inicio (primeiro mês do real) a $mes_fim, o último mês com IPCA e INPC publicados: $meses_base meses e $reajustes_total reajustes.</dd></div>
+        <div><dt>Dois índices</dt><dd>O ganho acumulado e os valores "em reais de hoje" usam o IPCA, a inflação oficial. O ganho de cada reajuste usa o INPC, o índice da regra de reajuste. Os dois aparecem na tabela e nos botões de troca.</dd></div>
+        <div><dt>Cuidados</dt><dd>Em $mes_inicio o salário de $salario_inicio vinha da conversão da URV e em set/1994 já era $salario_set1994; por isso há também o ganho desde jan/2000. A inflação de cada reajuste é a dos meses em que o valor antigo valeu, para comparar do mesmo jeito reajustes de meses diferentes. Ganhos entre -0,05% e +0,05% contam como "só repôs", porque o valor é arredondado para reais inteiros.</dd></div>
+        <div><dt>SQL</dt><dd>A inflação acumulada é um produto mês a mês, feito com uma CTE e uma soma em janela de logaritmos; os reajustes saem de um LAG. O ganho por ano de partida usa ROW_NUMBER por ano:
+<pre><code>WITH partida AS (
+  SELECT ano, mes, salario, idx_ipca,
+         ROW_NUMBER() OVER (PARTITION BY ano ORDER BY mes) AS ordem
+  FROM base
+)
+SELECT ano, mes AS mes_partida,
+       salario * (SELECT idx_ipca FROM base ORDER BY mes DESC LIMIT 1)
+               / idx_ipca AS partida_real_ipca
+FROM partida WHERE ordem = 1;</code></pre></dd></div>
+        <div><dt>Estatística</dt><dd>O ganho real médio por ano caiu de $teste_media_a% em 2005-2014 para $teste_media_b% em 2015-2024. Num teste de permutação (os 20 anos embaralhados entre as duas décadas $teste_permutacoes vezes), uma diferença desse tamanho ou maior só apareceu por acaso em $teste_p_pct% das vezes (p = $teste_p). Mostra que a queda dificilmente é acaso, sem dizer a causa.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/salario-minimo-poder-de-compra">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: Banco Central do Brasil (SGS), séries 1619, 433 e 188; IPCA e INPC do IBGE. Análise de dados históricos, não é recomendação de investimento.</p>
+    <p>Luan Carvalho · SQL (SQLite) · Python (pandas, matplotlib)</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+<p class="so-leitor" id="anuncio" aria-live="polite"></p>
+
+<script id="dados" type="application/json">$dados_json</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+  var RS = "R$$ ";
+
+  // ---------- formatação ----------
+  function num(v, casas) { return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 }); }
+  function reais(v, casas) { return RS + num(v, casas === undefined ? 2 : casas); }
+  function sinal(v, casas) { return (v > 0 ? "+" : v < 0 ? "-" : "") + num(Math.abs(v), casas); }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function rotMes(m) { var p = m.split("-"); return MESES[+p[1] - 1] + "/" + p[0]; }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+  function sv(tag, atr, pai) { var e = document.createElementNS(NS, tag); for (var k in atr) e.setAttribute(k, atr[k]); if (pai) pai.appendChild(e); return e; }
+  function txt(x, y, texto, atr, pai) { var t = sv("text", Object.assign({ x: x, y: y }, atr || {}), pai); t.textContent = texto; return t; }
+  var anuncio = document.getElementById("anuncio");
+
+  // ---------- dica flutuante ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 14; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  // Liga mouse, toque e setas do teclado a um gráfico: escolher(i) devolve {x, y (na tela), linhas}
+  function ligarCursor(caixa, svg, n, indicePorX, escolher, sair) {
+    var atual = -1;
+    function ir(i, doTeclado) {
+      atual = Math.max(0, Math.min(n - 1, i));
+      var r = escolher(atual);
+      caixa.classList.add("mirando");
+      mostrarDica(r.linhas, r.x, r.y);
+      if (doTeclado) anuncio.textContent = r.linhas.join(". ");
+    }
+    function fora() { caixa.classList.remove("mirando"); esconderDica(); if (sair) sair(); }
+    svg.addEventListener("pointermove", function (e) { var b = svg.getBoundingClientRect(); ir(indicePorX(e.clientX - b.left)); });
+    svg.addEventListener("pointerdown", function (e) { var b = svg.getBoundingClientRect(); ir(indicePorX(e.clientX - b.left)); });
+    svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") fora(); });
+    svg.addEventListener("blur", fora);
+    svg.addEventListener("keydown", function (e) {
+      var passo = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (e.key === "Home") { e.preventDefault(); ir(0, true); }
+      else if (e.key === "End") { e.preventDefault(); ir(n - 1, true); }
+      else if (passo) { e.preventDefault(); ir(atual < 0 ? (passo > 0 ? 0 : n - 1) : atual + passo * (e.shiftKey ? 12 : 1), true); }
+    });
+  }
+
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.indice || b.dataset.visao || b.dataset.ano);
+      });
+    });
+  }
+  function marcarBotoes(grupo, valor, campo) {
+    grupo.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset[campo] === String(valor) ? "true" : "false"); });
+  }
+  function redesenharAoMudarTamanho(caixa, desenhar) {
+    var largura = 0, pendente = false;
+    new ResizeObserver(function () {
+      if (pendente) return; pendente = true;
+      requestAnimationFrame(function () { pendente = false; if (caixa.clientWidth !== largura) { largura = caixa.clientWidth; desenhar(false); } });
+    }).observe(caixa);
+  }
+  function passoY(max) { return max > 1200 ? 500 : max > 600 ? 250 : max > 20 ? 5 : max > 8 ? 2 : 1; }
+
+  // ---------- 1. serrote + ano de partida ----------
+  var M = D.mensal, PART = {};
+  D.partida.forEach(function (p) { PART[p.ano] = p; });
+  var estado = { ano: 1994, indice: "ipca" };
+  var caixaS = document.getElementById("graf-serrote"), primeiraS = true;
+
+  function desenharSerrote(animar) {
+    var campo = estado.indice === "ipca" ? "valor_real" : "valor_real_inpc";
+    var W = caixaS.clientWidth, H = W < 560 ? 250 : 330;
+    var esq = W < 560 ? 44 : 56, dir = 12, cima = 26, baixo = 26;
+    var max = Math.max.apply(null, M.map(function (m) { return m[campo]; }));
+    var passo = passoY(max), topoY = Math.ceil(max * 1.08 / passo) * passo;
+    var X = function (i) { return esq + (W - esq - dir) * i / (M.length - 1); };
+    var Y = function (v) { return cima + (H - cima - baixo) * (1 - v / topoY); };
+    var p = PART[estado.ano], iP = M.findIndex(function (m) { return m.mes === p.mes_partida; });
+    var nivel = p[estado.indice === "ipca" ? "partida_real_ipca" : "partida_real_inpc"];
+
+    caixaS.textContent = "";
+    var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: "0", role: "img",
+      "aria-label": "Salário mínimo de cada mês em reais de " + D.fim + " pelo " + estado.indice.toUpperCase() + ", de " + rotMes(M[0].mes) + " a " + D.fim + ". Partida em " + rotMes(p.mes_partida) + ". Use as setas para ler mês a mês." }, caixaS);
+    for (var v = 0; v <= topoY; v += passo) {
+      sv("line", { x1: esq, x2: W - dir, y1: Y(v), y2: Y(v), class: v === 0 ? "zero" : "grade" }, svg);
+      txt(esq - 6, Y(v) + 4, v === 0 ? RS + "0" : RS + num(v), { "text-anchor": "end" }, svg);
+    }
+    var cada = W < 560 ? 8 : 4;
+    M.forEach(function (m, i) {
+      var a = +m.mes.slice(0, 4);
+      if (m.mes.slice(5) === "01" && a % cada === 0) txt(X(i), H - 6, String(a), { "text-anchor": "middle" }, svg);
+    });
+    function caminho(de, ate) {
+      var d = "";
+      for (var i = de; i <= ate; i++) d += (i === de ? "M" : "L") + X(i).toFixed(1) + " " + Y(M[i][campo]).toFixed(1);
+      return d;
+    }
+    if (iP > 0) sv("path", { d: caminho(0, iP), class: "linha-antes" }, svg);
+    sv("path", { d: caminho(iP, M.length - 1) + "L" + X(M.length - 1) + " " + Y(0) + "L" + X(iP) + " " + Y(0) + "Z", class: "area" }, svg);
+    var linha = sv("path", { d: caminho(iP, M.length - 1), class: "linha-depois" }, svg);
+    sv("line", { x1: X(iP), x2: W - dir, y1: Y(nivel), y2: Y(nivel), class: "nivel" }, svg);
+    var fimV = M[M.length - 1][campo];
+    sv("circle", { cx: X(M.length - 1), cy: Y(fimV), r: 4.5, class: "ponto-fim" }, svg);
+    txt(X(M.length - 1), Y(fimV) - 10, reais(fimV, 0), { "text-anchor": "end", class: "rotulo-forte" }, svg);
+    var rotP = txt(X(iP), Y(nivel) + 20, "partida: " + reais(nivel, 0), { "text-anchor": iP > M.length * 0.7 ? "end" : "start", class: "rotulo-forte" }, svg);
+    if (iP > M.length * 0.7) rotP.setAttribute("x", X(iP) - 8); else rotP.setAttribute("x", X(iP) + 8);
+    sv("circle", { cx: X(iP), cy: Y(nivel), r: 7, class: "ponto-partida" }, svg);
+    var cur = sv("line", { y1: cima, y2: H - baixo, class: "cursor" }, svg);
+    var curP = sv("circle", { r: 5, class: "cursor-ponto" }, svg);
+
+    if (animar && !calmo) {
+      var comp = linha.getTotalLength();
+      linha.style.strokeDasharray = comp; linha.style.setProperty("--comp", comp); linha.classList.add("desenha");
+    }
+    ligarCursor(caixaS, svg, M.length,
+      function (x) { return Math.round((x - esq) / (W - esq - dir) * (M.length - 1)); },
+      function (i) {
+        var m = M[i], b = svg.getBoundingClientRect();
+        cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i));
+        curP.setAttribute("cx", X(i)); curP.setAttribute("cy", Y(m[campo]));
+        return { x: b.left + X(i), y: b.top + Y(m[campo]), linhas: [rotMes(m.mes),
+          "Salário no mês: " + reais(m.valor_nominal),
+          "Em reais de " + D.fim + ": " + reais(m[campo]) + " (" + estado.indice.toUpperCase() + ")"] };
+      });
+  }
+
+  var heroiNum = document.getElementById("heroi-num");
+  function atualizarHeroi() {
+    var p = PART[estado.ano], ip = estado.indice === "ipca";
+    var vezes = ip ? p.vezes_real_ipca : p.vezes_real_inpc, ganho = ip ? p.ganho_real_ipca_pct : p.ganho_real_inpc_pct;
+    var real = ip ? p.partida_real_ipca : p.partida_real_inpc, acum = ip ? p.ipca_acum_pct : p.inpc_acum_pct;
+    var ind = ip ? "IPCA" : "INPC", fimNominal = M[M.length - 1].valor_nominal;
+    heroiNum.textContent = num(vezes, 2);
+    heroiNum.appendChild(el("small", null, "vezes"));
+    if (!calmo) { heroiNum.classList.remove("muda"); void heroiNum.offsetWidth; heroiNum.classList.add("muda"); }
+    var base = rotMes(p.mes_partida) + " (" + reais(p.salario_partida) + ", ou " + reais(real) + " em preços de " + D.fim + " pelo " + ind + ")";
+    document.getElementById("heroi-frase").textContent = ganho >= 0
+      ? "O salário de " + D.fim + " (" + reais(fimNominal) + ") compra " + num(vezes, 2) + " vezes o de " + base + ". Ganho real de " + num(ganho, 0) + "%."
+      : "O salário de " + D.fim + " (" + reais(fimNominal) + ") compra " + num(Math.abs(ganho), 1) + "% menos que o de " + base + ": a inflação do ano corre até o próximo reajuste.";
+    document.getElementById("heroi-nota").textContent = "No mesmo período, o " + ind + " acumulou " + num(acum, 0) + "%.";
+    document.getElementById("serrote-sub").textContent = "Corrigido pelo " + ind + ". Passe o mouse, toque ou use as setas do teclado no gráfico.";
+    document.getElementById("ano-saida").textContent = estado.ano;
+  }
+  var regua = document.getElementById("ano-partida"), atalhos = document.querySelector(".atalhos");
+  regua.min = D.partida[0].ano; regua.max = D.partida[D.partida.length - 1].ano;
+  function mudarAno(a) {
+    estado.ano = +a; regua.value = a; marcarBotoes(atalhos, a, "ano");
+    regua.setAttribute("aria-valuetext", "Partida em " + rotMes(PART[a].mes_partida));
+    atualizarHeroi(); desenharSerrote(false);
+  }
+  regua.addEventListener("input", function () { mudarAno(regua.value); });
+  alternar(atalhos, mudarAno);
+  alternar(document.getElementById("indice-partida"), function (v) { estado.indice = v; atualizarHeroi(); desenharSerrote(false); });
+
+  // ---------- barras verticais (com valores negativos) ----------
+  // itens: [{rotulo, valor, classe, linhas:[...], marca}]
+  function desenharBarras(caixa, itens, opcoes, animar) {
+    var W = caixa.clientWidth, H = W < 560 ? 240 : 300;
+    var esq = 40, dir = 8, cima = 22, baixo = 26;
+    var vals = itens.map(function (i) { return i.valor; });
+    var maxV = Math.max(0, Math.max.apply(null, vals)), minV = Math.min(0, Math.min.apply(null, vals));
+    var passo = passoY(Math.max(maxV, -minV));
+    var topo = Math.ceil(maxV * 1.12 / passo) * passo || passo, fundo = Math.floor(minV * 1.12 / passo) * passo;
+    var Y = function (v) { return cima + (H - cima - baixo) * (topo - v) / (topo - fundo); };
+    var faixa = (W - esq - dir) / itens.length, larg = Math.max(3, Math.min(28, faixa - 2));
+    var X = function (i) { return esq + faixa * i + (faixa - larg) / 2; };
+    caixa.textContent = "";
+    var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: "0", role: "img", "aria-label": opcoes.descricao + " Use as setas para ler barra a barra." }, caixa);
+    var defs = sv("defs", {}, svg), pad = sv("pattern", { id: "listras", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    sv("rect", { width: 5, height: 5, fill: "#E1E5DE" }, pad); sv("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: "#7D8696", "stroke-width": 2 }, pad);
+    for (var v = fundo; v <= topo + 1e-9; v += passo) {
+      sv("line", { x1: esq, x2: W - dir, y1: Y(v), y2: Y(v), class: Math.abs(v) < 1e-9 ? "zero" : "grade" }, svg);
+      txt(esq - 6, Y(v) + 4, (v > 0 && !opcoes.semSinal ? "+" : "") + num(v) + "%", { "text-anchor": "end" }, svg);
+    }
+    var cada = Math.ceil(itens.length / Math.max(4, Math.floor((W - esq) / (opcoes.larguraRotulo || 46))));
+    var barras = [];
+    itens.forEach(function (it, i) {
+      var y0 = Y(0), y1 = Y(it.valor);
+      var r = sv("rect", { x: X(i), y: Math.min(y0, y1), width: larg, height: Math.max(1, Math.abs(y1 - y0)), rx: 2, class: it.classe }, svg);
+      if (animar && !calmo) { r.style.transformOrigin = it.valor >= 0 ? "bottom" : "top"; r.classList.add("cresce"); r.style.animationDelay = Math.min(i * 16, 420) + "ms"; }
+      barras.push(r);
+      if (it.mostrarValor && faixa >= 18) txt(X(i) + larg / 2, it.valor >= 0 ? y1 - 5 : y1 + 13, opcoes.semSinal ? num(it.valor, 1) : sinal(it.valor, 1), { "text-anchor": "middle", class: "rotulo-forte", "font-size": "11" }, svg);
+      if (i % cada === 0) txt(X(i) + larg / 2, H - 6, it.rotulo, { "text-anchor": "middle" }, svg);
+    });
+    if (opcoes.media !== undefined) sv("line", { x1: esq, x2: W - dir, y1: Y(opcoes.media), y2: Y(opcoes.media), class: "media" }, svg);
+    var ativa = null;
+    ligarCursor(caixa, svg, itens.length,
+      function (x) { return Math.floor((x - esq) / faixa); },
+      function (i) {
+        if (ativa) ativa.classList.remove("barra-ativa");
+        ativa = barras[i]; ativa.classList.add("barra-ativa");
+        var b = svg.getBoundingClientRect(), it = itens[i];
+        return { x: b.left + X(i) + larg / 2, y: b.top + Math.min(Y(0), Y(it.valor)), linhas: it.linhas };
+      },
+      function () { if (ativa) ativa.classList.remove("barra-ativa"); });
+  }
+
+  // ---------- 2. ganho real por ano ----------
+  var estadoAnos = "inpc", caixaA = document.getElementById("graf-anos");
+  function desenharAnos(animar) {
+    var ip = estadoAnos === "ipca", campo = ip ? "ganho_real_ipca_pct" : "ganho_real_inpc_pct";
+    document.getElementById("anos-titulo").innerHTML = "";
+    var tA = document.getElementById("anos-titulo");
+    tA.appendChild(document.createTextNode("Ganho real de cada ano de reajuste, descontado o " + (ip ? "IPCA" : "INPC")));
+    tA.appendChild(el("span", null, "Em %. Passe o mouse, toque ou use as setas do teclado."));
+    desenharBarras(caixaA, D.por_ano.map(function (a) {
+      var g = a[campo], cls = g > 0.05 ? "barra-ganho" : g < -0.05 ? "barra-perda" : "barra-repos";
+      var res = g > 0.05 ? "ganho real" : g < -0.05 ? "perda real" : "só repôs a inflação";
+      return { rotulo: String(a.ano), valor: g, classe: cls, mostrarValor: Math.abs(g) >= 8,
+        linhas: [String(a.ano) + ": " + res + " de " + sinal(g, 1) + "%",
+          "Aumento de " + num(a.aumento_nominal_pct, 1) + "% contra INPC de " + num(a.inpc_pct, 1) + "% em " + a.meses_cobertos + " meses",
+          (a.reajustes > 1 ? a.reajustes + " reajustes no ano" : "1 reajuste no ano") + " · valor final " + reais(a.valor_final, 0)] };
+    }), { descricao: "Ganho real de cada ano de reajuste, de " + D.por_ano[0].ano + " a " + D.por_ano[D.por_ano.length - 1].ano + ", descontado o " + (ip ? "IPCA." : "INPC."), larguraRotulo: 40 }, animar);
+  }
+  alternar(document.getElementById("indice-anos"), function (v) { estadoAnos = v; desenharAnos(false); });
+
+  // ---------- 3. perda entre reajustes ----------
+  var estadoCiclos = "2010", caixaC = document.getElementById("graf-ciclos");
+  var MEDIA_2010 = $perda_media_2010_num;
+  function desenharCiclos(animar) {
+    var so2010 = estadoCiclos === "2010";
+    var lista = D.ciclos.filter(function (c) { return !so2010 || c.inicio >= "2010-01"; });
+    var tC = document.getElementById("ciclos-titulo"); tC.textContent = "";
+    tC.appendChild(document.createTextNode("Perda de poder de compra do primeiro ao último mês de cada valor (IPCA)"));
+    tC.appendChild(el("span", null, lista.length + " ciclos, pelo mês do reajuste que abriu cada um. Passe o mouse, toque ou use as setas."));
+    document.querySelectorAll("#ciclos-legenda .so-2010").forEach(function (li) { li.hidden = !so2010; });
+    desenharBarras(caixaC, lista.map(function (c) {
+      var meses = (+c.fim.slice(0, 4) - +c.inicio.slice(0, 4)) * 12 + (+c.fim.slice(5) - +c.inicio.slice(5)) + 1;
+      var mm = +c.inicio.slice(5), aa = c.inicio.slice(2, 4);
+      return { rotulo: so2010 ? (mm === 1 ? aa : MESES[mm - 1] + "/" + aa) : c.inicio.slice(0, 4), valor: Math.abs(c.perda_real_pct),
+        classe: c.em_curso ? "barra-curso" : "barra-perda", mostrarValor: so2010,
+        linhas: ["Valor de " + reais(c.valor, 0) + (c.em_curso ? " (ainda em curso)" : ""),
+          rotMes(c.inicio) + " a " + rotMes(c.fim) + " (" + meses + (meses === 1 ? " mês" : " meses") + ")",
+          "Perda de " + num(Math.abs(c.perda_real_pct), 1) + "%: de " + reais(c.real_inicio, 0) + " para " + reais(c.real_fim, 0) + " em reais de " + D.fim] };
+    }), { descricao: "Perda de poder de compra em cada ciclo entre reajustes" + (so2010 ? ", desde 2010." : ", desde 1994."),
+          media: so2010 ? MEDIA_2010 : undefined, larguraRotulo: so2010 ? 44 : 46, semSinal: true }, animar);
+  }
+  alternar(document.getElementById("visao-ciclos"), function (v) { estadoCiclos = v; desenharCiclos(false); });
+
+  // ---------- tabelas ordenáveis (as linhas já vêm no HTML) ----------
+  document.querySelectorAll("table.ordenavel").forEach(function (tabela) {
+    var corpo = tabela.tBodies[0], ths = tabela.querySelectorAll("thead th"), estadoT = { col: -1, asc: true };
+    ths.forEach(function (th, c) {
+      th.querySelector("button").addEventListener("click", function () {
+        estadoT.asc = estadoT.col === c ? !estadoT.asc : true;
+        estadoT.col = c;
+        var linhas = Array.prototype.slice.call(corpo.rows);
+        linhas.sort(function (a, b) {
+          var x = a.cells[c].dataset.v, y = b.cells[c].dataset.v, nx = parseFloat(x), ny = parseFloat(y);
+          var cmp = isNaN(nx) || isNaN(ny) || /-\d\d$$/.test(x) ? x.localeCompare(y) : nx - ny;
+          return estadoT.asc ? cmp : -cmp;
+        });
+        linhas.forEach(function (l) { corpo.appendChild(l); });
+        ths.forEach(function (o, k) {
+          if (k === c) o.setAttribute("aria-sort", estadoT.asc ? "ascending" : "descending"); else o.removeAttribute("aria-sort");
+          o.querySelector(".seta").textContent = k === c ? (estadoT.asc ? "▲" : "▼") : "";
+        });
+      });
+    });
+  });
+
+  // primeira pintura: desenha com animação e redesenha (sem animação) ao mudar a largura
+  atualizarHeroi();
+  desenharSerrote(true); desenharAnos(true); desenharCiclos(true);
+  redesenharAoMudarTamanho(caixaS, desenharSerrote);
+  redesenharAoMudarTamanho(caixaA, desenharAnos);
+  redesenharAoMudarTamanho(caixaC, desenharCiclos);
+})();
+</script>
+</body>
+</html>
