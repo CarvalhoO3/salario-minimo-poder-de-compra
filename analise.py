@@ -43,6 +43,8 @@ BANCO = DADOS / "salario.sqlite"
 SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
 SERIES = {"salario": 1619, "ipca": 433, "inpc": 188}
 INICIO = "1994-07"  # primeiro mês do real; antes disso o salário estava em outra moeda
+# último mês da análise, fixo para que os números se repitam quando o SGS publicar meses novos
+FIM = "2026-10"
 
 # identidade própria deste projeto (a mesma do painel): papel creme, tinta marrom-escura,
 # azul-tinta para ganho, tijolo para perda (par seguro para daltonismo) e verde-claro de grifo
@@ -131,15 +133,16 @@ def carregar_banco():
     for outra in series[1:]:
         df = df.merge(outra, on="mes", how="outer")
     df = df[df["mes"] >= INICIO].sort_values("mes")
-    # o último mês da análise é o último com salário, IPCA e INPC publicados
-    completo = df.dropna()
-    fim = completo["mes"].max()
-    cortados = df[df["mes"] > fim]["mes"].tolist()
-    df = df[df["mes"] <= fim]
+    # a análise vai até FIM; meses publicados depois disso ficam fora da conta
+    cortados = df[df["mes"] > FIM]["mes"].tolist()
+    df = df[df["mes"] <= FIM]
+    fim = df.dropna()["mes"].max()
+    if fim != FIM:
+        raise SystemExit(f"Os dados em dados/ não têm salário, IPCA e INPC até {FIM}; apague a pasta e rode de novo.")
     buracos = int(df.isna().any(axis=1).sum())
     print(f"  Base da análise: {len(df)} meses, de {df['mes'].min()} a {fim}; "
           f"{buracos} meses com algum valor faltando; "
-          f"meses de salário sem inflação publicada (fora da conta): {cortados or 'nenhum'}")
+          f"meses depois de {FIM} (fora da conta): {cortados or 'nenhum'}")
     print(f"  Salário entre {reais(df['salario'].min())} e {reais(df['salario'].max())}; "
           f"quedas nominais: {int((df['salario'].diff() < 0).sum())}; "
           f"IPCA mensal entre {df['ipca'].min()}% e {df['ipca'].max()}%; "
@@ -292,7 +295,7 @@ def calcular_numeros(r):
         f"({t['lista_anos_reposicao']}). O maior ganho foi em {t['maior_ganho_ano']} "
         f"({t['maior_ganho_pct']}%: aumento de {t['maior_ganho_nominal']}% contra INPC de "
         f"{t['maior_ganho_inpc']}%); o pior resultado foi em {t['menor_ano']} ({t['menor_pct']}%).",
-        f"Por décadas de reajustes, o ganho real somado foi de {t['ganho_1995_2004']}% em 1995-2004, "
+        f"Por décadas de reajustes, o ganho real acumulado foi de {t['ganho_1995_2004']}% em 1995-2004, "
         f"{t['ganho_2005_2014']}% em 2005-2014 e {t['ganho_2015_2024']}% em 2015-2024. "
         f"Últimos anos: {t['ultimos_anos']}.",
         f"Entre um reajuste e outro o salário perde poder de compra mês a mês. Nos "
