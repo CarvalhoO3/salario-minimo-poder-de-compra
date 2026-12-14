@@ -44,16 +44,17 @@ SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
 SERIES = {"salario": 1619, "ipca": 433, "inpc": 188}
 INICIO = "1994-07"  # primeiro mês do real; antes disso o salário estava em outra moeda
 
-# mesma identidade do portfólio (carvalhoo3.github.io) e do painel
-AZUL = "#2B45D8"      # ganho real (cobalto)
-VERMELHO = "#B8432F"  # perda real (terracota)
-CINZA = "#7D8696"     # reposição (sem ganho nem perda)
-TEXTO = "#18202D"
-TEXTO_2 = "#475163"
-PAPEL = "#ECEEE9"
-GRAFITE = "#475163"
-MARCA_TEXTO = "#F2C230"
-GRADE = "#e6e9ed"
+# identidade própria deste projeto (a mesma do painel): papel creme, tinta marrom-escura,
+# azul-tinta para ganho, tijolo para perda (par seguro para daltonismo) e verde-claro de grifo
+AZUL = "#22508F"      # ganho real
+VERMELHO = "#C0532B"  # perda real
+CINZA = "#8A8178"     # reposição (sem ganho nem perda)
+TEXTO = "#221A14"
+TEXTO_2 = "#5A4E44"
+PAPEL = "#F5F0E6"
+GRAFITE = "#5A4E44"
+MARCA_TEXTO = "#B5D68A"
+GRADE = "#E6DFD2"
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 
 plt.rcParams.update({
@@ -61,7 +62,7 @@ plt.rcParams.update({
     "font.size": 11,
     "axes.spines.top": False,
     "axes.spines.right": False,
-    "axes.edgecolor": "#b0b8c1",
+    "axes.edgecolor": "#B8AE9F",
     "axes.titlesize": 13,
     "axes.titleweight": "bold",
     "axes.titlelocation": "left",
@@ -305,11 +306,19 @@ def calcular_numeros(r):
         f"sobre o salário de hoje), variando de {t['perda_2010_min']}% a {t['perda_2010_max']}%. "
         f"No ciclo atual, de {t['em_curso_inicio']} a {t['em_curso_fim']}, a perda já é de "
         f"{t['em_curso_perda']}%.",
+        "IC_PERDA",
         f"Em reais de {t['mes_fim']}, o salário mínimo médio de 1995 valia {t['real_1995_medio']} "
         f"({t['pct_1995_de_hoje']}% do valor de hoje) e o de 2000 valia {t['real_2000_medio']} "
         f"({t['pct_2000_de_hoje']}% do valor de hoje).",
     ]
     t.update(teste_decadas(ano))
+    t.update(intervalo_perda(recentes["perda_real_pct"].abs().to_numpy(), g["salario_fim"]))
+    conclusoes[conclusoes.index("IC_PERDA")] = (
+        f"Intervalo da perda dentro do ano: reamostrando os {t['ciclos_2010']} ciclos de janeiro a "
+        f"dezembro {t['ic_reamostragens']} vezes (bootstrap), o intervalo de 95% da perda média vai de "
+        f"{t['ic_perda_min']}% a {t['ic_perda_max']}% ({t['ic_perda_min_reais']} a "
+        f"{t['ic_perda_max_reais']} sobre o salário de hoje). Com só {t['ciclos_2010']} anos, e anos "
+        f"vizinhos que podem não ser independentes, esse intervalo é aproximado e pode estar estreito demais.")
     conclusoes.append(
         f"Teste estatístico: o ganho real médio por ano caiu de {t['teste_media_a']}% em 2005-2014 "
         f"para {t['teste_media_b']}% em 2015-2024 (diferença de {t['teste_diferenca']} pontos). "
@@ -320,6 +329,25 @@ def calcular_numeros(r):
         f"são independentes, então o p-valor é otimista; o teste indica que a queda dificilmente é "
         f"acaso, mas não diz a causa.")
     return t, conclusoes
+
+
+def intervalo_perda(perdas, salario_hoje, reamostragens=10_000):
+    """Intervalo de 95% da perda média de janeiro a dezembro, por bootstrap de percentis.
+
+    Sorteia, com reposição, conjuntos do mesmo tamanho a partir dos ciclos observados e
+    guarda a média de cada sorteio; o intervalo vai do percentil 2,5 ao 97,5 dessas médias.
+    Semente fixa para repetir o resultado.
+    """
+    rng = np.random.default_rng(42)
+    medias = rng.choice(perdas, size=(reamostragens, len(perdas)), replace=True).mean(axis=1)
+    baixo, alto = np.percentile(medias, [2.5, 97.5])
+    return {
+        "ic_reamostragens": br(reamostragens, 0),
+        "ic_perda_min": br(baixo, 1),
+        "ic_perda_max": br(alto, 1),
+        "ic_perda_min_reais": reais(baixo / 100 * salario_hoje, 0),
+        "ic_perda_max_reais": reais(alto / 100 * salario_hoje, 0),
+    }
 
 
 def teste_decadas(ano, permutacoes=100_000):
@@ -397,7 +425,7 @@ def grafico_ganho_ano(ano):
     cores = {"ganho": AZUL, "perda": VERMELHO, "reposição": CINZA}
     x = list(range(len(ano)))
     ax.bar(x, ano["ganho_real_inpc_pct"], color=[cores[c] for c in ano["resultado"]], width=0.72)
-    ax.axhline(0, color="#b0b8c1", linewidth=1)
+    ax.axhline(0, color="#B8AE9F", linewidth=1)
     for i, v in zip(x, ano["ganho_real_inpc_pct"]):
         if abs(v) >= 4:
             ax.text(i, v + (0.4 if v > 0 else -0.4), sinal(v), ha="center",
@@ -520,11 +548,11 @@ def imagem_linkedin(mensal, t):
                     textcoords="offset points", ha=alinhar, fontsize=11, fontweight="bold", color=TEXTO)
     ax.set_ylim(0, mensal["valor_real"].max() * 1.2)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"R$ {br(v, 0)}"))
-    ax.grid(axis="y", color="#D3D8CF")
+    ax.grid(axis="y", color="#DDD4C4")
     ax.set_axisbelow(True)
     ax.tick_params(length=0, labelsize=10.5)
     for lado in ("left", "bottom"):
-        ax.spines[lado].set_color("#B9C0B4")
+        ax.spines[lado].set_color("#C2B8A8")
     fig.text(0.07, 0.645, f"Salário mínimo de cada mês em reais de {t['mes_fim']} (IPCA)",
              fontsize=11.5, color=TEXTO, fontweight="bold")
     fig.text(0.07, 0.623, "o serrote: sobe no reajuste e cai mês a mês com a inflação",
@@ -547,7 +575,8 @@ def destaques(t):
         {"numero": f"{t['anos_ganho']} de {t['anos_total']}",
          "texto": "anos em que o reajuste deu ganho real sobre o INPC"},
         {"numero": f"{t['perda_media_2010']}%",
-         "texto": f"de poder de compra perdido de janeiro a dezembro (média 2010-{t['ciclo_2010_ultimo']})"},
+         "texto": f"de poder de compra perdido de janeiro a dezembro (média 2010-{t['ciclo_2010_ultimo']}; "
+                  f"IC 95% de {t['ic_perda_min']}% a {t['ic_perda_max']}%)"},
     ]
 
 

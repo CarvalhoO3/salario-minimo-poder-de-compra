@@ -9,6 +9,7 @@ Português | [English](README.en.md)
 | Quanto o de hoje compra perto do de 1994 | 2,97 vezes (ganho real de 197%) |
 | Anos com ganho real, com perda e só com reposição (1994 a 2026) | 24, 6 e 3 |
 | Perda média de janeiro a dezembro (ciclos de 2010 a 2025) | 5,0%, cerca de R$ 81 por mês |
+| Intervalo de 95% dessa média (bootstrap) | 4,1% a 6,0% |
 
 No [painel](https://carvalhoo3.github.io/salario-minimo-poder-de-compra/painel.html) dá para escolher o ano de partida e trocar o IPCA pelo INPC.
 
@@ -33,6 +34,8 @@ Desde 2023 todo ano teve ganho real. Nos três últimos: 2024 teve +5,6% (aument
 O salário fica parado em reais de janeiro a dezembro, e a inflação não para. Por isso a linha do gráfico acima tem cara de serrote: sobe no reajuste e desce até o seguinte.
 
 Nos 22 ciclos de 12 meses que começaram com os reajustes de 1995 a 2025, o último mês antes do reajuste valia em média 5,8% menos que o primeiro (pelo IPCA), cerca de R$ 94 sobre o salário de hoje. O pior ciclo foi o de 1995, com 13,8%. Olhando só os 13 ciclos de janeiro a dezembro, de 2010 a 2025, a perda média foi de 5,0%, entre 2,5% e 8,9% conforme o ano. No ciclo atual, de jan/2026 a out/2026, a perda já chegou a 3,6%.
+
+Treze anos é pouco para uma média firme, então calculei um intervalo. Sorteei 10.000 vezes, com reposição, conjuntos de 13 ciclos a partir dos 13 observados (bootstrap) e guardei a média de cada sorteio: 95% delas ficaram entre 4,1% e 6,0%, ou de R$ 67 a R$ 98 sobre o salário de hoje. O bootstrap trata cada ano como independente do vizinho, o que pode não valer aqui, e por isso leio esse intervalo como uma estimativa otimista: o verdadeiro deve ser mais largo.
 
 A conta está em [`sql/05_perda_entre_reajustes.sql`](sql/05_perda_entre_reajustes.sql). A CTE `ciclos` usa a janela `LEAD()` para achar, em cada reajuste, o mês do reajuste seguinte; a CTE `limites` fecha cada ciclo no mês anterior a ele:
 
@@ -111,19 +114,30 @@ O bloco abaixo é reescrito pelo `analise.py` a cada execução, com os mesmos n
 3. Ano a ano, contra o INPC dos meses em que o valor antigo valeu: de 1994 a 2026 foram 36 reajustes em 33 anos. 24 anos tiveram ganho real, 6 tiveram perda (1994, 1996, 1997, 2011, 2017, 2018) e 3 só repuseram a inflação (2020, 2021, 2022). O maior ganho foi em 1995 (+22,6%: aumento de 42,9% contra INPC de 16,5%); o pior resultado foi em 1996 (-5,3%).
 4. Por décadas de reajustes, o ganho real somado foi de +48% em 1995-2004, +68% em 2005-2014 e +10% em 2015-2024. Últimos anos: 2024: +5,6% (aumento de 7,0% contra INPC de 1,3% em 8 meses); 2025: +2,6% (aumento de 7,5% contra INPC de 4,8% em 12 meses); 2026: +2,8% (aumento de 6,8% contra INPC de 3,9% em 12 meses).
 5. Entre um reajuste e outro o salário perde poder de compra mês a mês. Nos 22 ciclos de 12 meses (os que começaram com os reajustes de 1995 a 2025), o valor real no último mês antes do reajuste ficou, em média, 5,8% abaixo do valor do primeiro mês (pelo IPCA). Sobre o salário de hoje, isso dá cerca de R$ 94 a menos por mês no fim do ciclo. A maior perda foi no ciclo de 1995 (13,8%). Só nos 13 ciclos de janeiro a dezembro (de 2010 a 2025), a perda média foi de 5,0% (cerca de R$ 81 sobre o salário de hoje), variando de 2,5% a 8,9%. No ciclo atual, de jan/2026 a out/2026, a perda já é de 3,6%.
-6. Em reais de out/2026, o salário mínimo médio de 1995 valia R$ 605 (37% do valor de hoje) e o de 2000 valia R$ 693 (43% do valor de hoje).
-7. Teste estatístico: o ganho real médio por ano caiu de 5,4% em 2005-2014 para 1,0% em 2015-2024 (diferença de 4,4 pontos). Num teste de permutação, que embaralha os 20 anos entre as duas décadas 100.000 vezes, uma diferença desse tamanho ou maior só apareceu por acaso em 0,26% das vezes (p unilateral = 0,0026; bilateral = 0,0052). As décadas foram escolhidas olhando a série e anos vizinhos não são independentes, então o p-valor é otimista; o teste indica que a queda dificilmente é acaso, mas não diz a causa.
+6. Intervalo da perda dentro do ano: reamostrando os 13 ciclos de janeiro a dezembro 10.000 vezes (bootstrap), o intervalo de 95% da perda média vai de 4,1% a 6,0% (R$ 67 a R$ 98 sobre o salário de hoje). Com só 13 anos, e anos vizinhos que podem não ser independentes, esse intervalo é aproximado e pode estar estreito demais.
+7. Em reais de out/2026, o salário mínimo médio de 1995 valia R$ 605 (37% do valor de hoje) e o de 2000 valia R$ 693 (43% do valor de hoje).
+8. Teste estatístico: o ganho real médio por ano caiu de 5,4% em 2005-2014 para 1,0% em 2015-2024 (diferença de 4,4 pontos). Num teste de permutação, que embaralha os 20 anos entre as duas décadas 100.000 vezes, uma diferença desse tamanho ou maior só apareceu por acaso em 0,26% das vezes (p unilateral = 0,0026; bilateral = 0,0052). As décadas foram escolhidas olhando a série e anos vizinhos não são independentes, então o p-valor é otimista; o teste indica que a queda dificilmente é acaso, mas não diz a causa.
 <!-- CONCLUSOES:FIM -->
 
 ![Ganho real de cada ano de reajuste](graficos/ganho_real_por_ano.png)
 
 ![Perda de poder de compra entre reajustes](graficos/perda_entre_reajustes.png)
 
+## Próximas apurações
+
+O serrote hoje é medido só pelo IPCA. Quero refazer a conta pelo INPC, o índice das famílias que ganham de 1 a 5 salários mínimos, e ver se a perda dentro do ano muda.
+
+Para o intervalo da perda, o passo seguinte é um bootstrap em blocos de anos vizinhos, que não supõe independência entre um ano e o outro.
+
+Também quero cruzar o salário com o custo da cesta básica por capital, o que exige outra fonte e outra checagem de licença antes de entrar no projeto.
+
 ## Séries e licença
 
 Banco Central do Brasil, Sistema Gerenciador de Séries Temporais (SGS), pela API `https://api.bcb.gov.br/dados/serie/bcdata.sgs.<código>/dados?formato=json`: série 1619 (salário mínimo, valor mensal em reais), 433 (IPCA, variação mensal) e 188 (INPC, variação mensal). O IPCA e o INPC são calculados pelo IBGE e republicados no SGS. A base vai de jul/1994 a out/2026, último mês com IPCA e INPC publicados quando baixei os dados (dez/2026): 388 meses e 36 mudanças de valor. O salário de nov e dez/2026 já está na série, mas fica fora das contas porque ainda não há inflação desses meses.
 
 No [Portal de Dados Abertos do Banco Central](https://dadosabertos.bcb.gov.br), as séries do SGS são publicadas com a licença Open Data Commons Open Database License (ODbL) (exemplo: [IPCA, serviços, série 10844](https://dadosabertos.bcb.gov.br/dataset/10844-indice-de-precos-ao-consumidor-amplo-ipca---servicos)). As três séries usadas aqui não têm página própria no portal (conferido pela busca do portal em dez/2026); para elas valem os [Termos de Uso do BC](https://www.bcb.gov.br/acessoinformacao/politicaprivacidade), que permitem "a reprodução total ou parcial do conteúdo do site e dos serviços digitais do BC, preservada a integridade das informações e citada a fonte". O IPCA e o INPC vêm do IBGE, órgão federal: o [Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm) garante livre reuso dos dados abertos federais, citando a fonte.
+
+O código deste repositório está sob a licença MIT ([LICENSE](LICENSE)). Os arquivos de `resultados/` são derivados dessas séries e mantêm a atribuição e as licenças das fontes acima.
 
 ## Para rodar
 

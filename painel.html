@@ -5,32 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poder de compra do salário mínimo desde o real | Luan Carvalho</title>
 <meta name="description" content="Painel com o salário mínimo de jul/1994 a out/2026 corrigido pela inflação: ganho real desde qualquer ano, cada reajuste contra o INPC e a perda entre um reajuste e outro.">
-<meta name="theme-color" content="#ECEEE9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<meta name="theme-color" content="#F5F0E6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%23221A14'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%2322508F'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%23221A14'/%3E%3C/svg%3E">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
-   Detalhe próprio deste painel: a régua do ano de partida, que move o ponto amarelo
-   no serrote e recalcula o ganho real. */
+/* Identidade própria deste painel, com cara de página de jornal: papel creme, títulos
+   em serifa, tinta marrom-escura, azul-tinta para ganho, tijolo para perda e um grifo
+   verde-claro só no dado que importa. Fontes do sistema, sem nada baixado de fora.
+   Detalhe próprio: a régua do ano de partida, que move o ponto no serrote e
+   recalcula o ganho real. */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --marca-texto: #F2C230;
-  --repos: #7D8696;
-  --perda: #B8432F;
-  --perda-texto: #9A3422;
+  --papel: #F5F0E6;
+  --papel-2: #EAE2D3;
+  --folha: #FFFCF5;
+  --tinta: #221A14;
+  --grafite: #5A4E44;
+  --linha: rgba(34, 26, 20, 0.16);
+  --linha-forte: rgba(34, 26, 20, 0.32);
+  --cobalto: #22508F;
+  --cobalto-escuro: #1A3E70;
+  --marca-texto: #B5D68A;
+  --repos: #8A8178;
+  --perda: #C0532B;
+  --perda-texto: #9E3F1E;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --serifa: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -60,7 +59,7 @@ td.num { font-variant-numeric: tabular-nums; }
 a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2, h3 { margin: 0; line-height: 1.1; font-family: var(--serifa); font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
 .pular:focus { top: 1rem; color: var(--papel); }
@@ -89,8 +88,8 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 
 /* Topo */
 .topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
-.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 18ch; margin-bottom: 1.1rem; }
+.topo h1 { font-size: var(--display); letter-spacing: -0.02em; line-height: 1.02; max-width: 20ch; margin-bottom: 1.1rem; }
+.assinatura { margin: 1.1rem 0 0; padding-top: 0.75rem; border-top: 2px solid var(--tinta); font-size: var(--mini); color: var(--grafite); max-width: 54ch; }
 .lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 54ch; }
 .grifo {
   background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
@@ -111,7 +110,7 @@ input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-col
 .atalhos { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 1rem; }
 #indice-partida { margin-bottom: 1.25rem; }
 .heroi { padding: 1rem 0 0; border-top: 1px solid var(--linha); }
-.heroi-num { display: block; font-size: var(--heroi); font-weight: 780; letter-spacing: -0.055em; line-height: 0.95; }
+.heroi-num { display: block; font-family: var(--serifa); font-size: var(--heroi); font-weight: 700; letter-spacing: -0.03em; line-height: 0.95; }
 .heroi-num small { font-size: 0.3em; letter-spacing: -0.01em; font-weight: 650; margin-left: 0.15em; }
 .heroi-num.muda { animation: piscar 600ms var(--saida); }
 @keyframes piscar { from { color: var(--cobalto); } to { color: var(--tinta); } }
@@ -122,7 +121,7 @@ input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-col
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0 1rem; margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
 .indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
 .ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor { font-family: var(--serifa); font-size: var(--numero); font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
 .ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
 .ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 30ch; }
 
@@ -195,7 +194,7 @@ input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-col
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(34, 26, 20, 0.22);
   opacity: 0; transition: opacity 120ms;
 }
 .dica.visivel { opacity: 1; }
@@ -270,7 +269,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#22508F"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· renda</small></span>
   </a>
   <nav aria-label="Seções do painel">
@@ -286,9 +285,9 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <p class="sobrelinha">Salário mínimo, IPCA e INPC mês a mês, de jul/1994 a out/2026, nas séries do Banco Central</p>
-    <h1 id="titulo">Quanto o salário mínimo ganhou de poder de compra desde o real</h1>
-    <p class="lide">Descontada a inflação, o salário mínimo de out/2026 (R$ 1.621,00) <span class="grifo">compra 2,97 vezes o de jul/1994</span>, um ganho real de 197% pelo IPCA. O ganho não veio igual todo ano: foram 24 anos com ganho real, 6 com perda e 3 que só repuseram a inflação.</p>
+    <h1 id="titulo">O salário mínimo compra 2,97 vezes o de 1994, e ainda chega a dezembro valendo menos que em janeiro</h1>
+    <p class="lide">Descontada a inflação, o salário mínimo de out/2026 (R$ 1.621,00) <span class="grifo">compra 2,97 vezes o de jul/1994</span>, um ganho real de 197% pelo IPCA. Dentro de cada ano, porém, o valor fica parado e a inflação segue: de 2010 a 2025, a perda média de janeiro a dezembro foi de 5,0% (intervalo de 95% entre 4,1% e 6,0%).</p>
+    <p class="assinatura">Por Luan Carvalho. Séries do Banco Central (salário mínimo, IPCA e INPC), de jul/1994 a out/2026.</p>
 
     <div class="partida" role="group" aria-labelledby="partida-titulo">
       <div class="partida-grade">
@@ -389,7 +388,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
       <li><span class="ind-rotulo">Desde jul/1994</span><span class="ind-valor">2,97<small>vezes</small></span><span class="ind-contexto">Ganho real de 197%. O valor nominal subiu 25,0 vezes e o IPCA acumulou 741%.</span></li>
       <li><span class="ind-rotulo">Desde jan/2000</span><span class="ind-valor">2,47<small>vezes</small></span><span class="ind-contexto">Ganho real de 147%, com IPCA acumulado de 382%. Um ponto de partida sem o efeito da troca de moeda.</span></li>
       <li><span class="ind-rotulo">Anos com ganho real</span><span class="ind-valor">24<small>de 33</small></span><span class="ind-contexto">6 anos com perda e 3 que só repuseram o INPC do período.</span></li>
-      <li><span class="ind-rotulo">Perda dentro do ano</span><span class="ind-valor">5,0<small>%</small></span><span class="ind-contexto">Média de 13 anos (2010 a 2025) entre janeiro e dezembro, cerca de R$ 81 por mês sobre o salário de hoje.</span></li>
+      <li><span class="ind-rotulo">Perda dentro do ano</span><span class="ind-valor">5,0<small>%</small></span><span class="ind-contexto">Média de 13 anos (2010 a 2025) entre janeiro e dezembro, cerca de R$ 81 por mês sobre o salário de hoje. Intervalo de 95%: 4,1% a 6,0%.</span></li>
     </ul>
   </section>
 
@@ -549,6 +548,7 @@ SELECT ano, mes AS mes_partida,
        salario * (SELECT idx_ipca FROM base ORDER BY mes DESC LIMIT 1)
                / idx_ipca AS partida_real_ipca
 FROM partida WHERE ordem = 1;</code></pre></dd></div>
+        <div><dt>Intervalo</dt><dd>A perda média de janeiro a dezembro (5,0%) vem de só 13 anos. Reamostrando esses anos 10.000 vezes (bootstrap), o intervalo de 95% vai de 4,1% a 6,0%. O bootstrap trata os anos como independentes, o que pode não valer para anos vizinhos; nesse caso o intervalo verdadeiro é mais largo.</dd></div>
         <div><dt>Estatística</dt><dd>O ganho real médio por ano caiu de 5,4% em 2005-2014 para 1,0% em 2015-2024. Num teste de permutação (os 20 anos embaralhados entre as duas décadas 100.000 vezes), uma diferença desse tamanho ou maior só apareceu por acaso em 0,26% das vezes (p unilateral = 0,0026; bilateral = 0,0052). As décadas foram escolhidas olhando a série e anos vizinhos não são independentes, então o p-valor é otimista. Indica que a queda dificilmente é acaso, sem dizer a causa.</dd></div>
       </dl>
       <div class="acoes">
@@ -753,7 +753,7 @@ FROM partida WHERE ordem = 1;</code></pre></dd></div>
     caixa.textContent = "";
     var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: "0", role: "img", "aria-label": opcoes.descricao + " Use as setas para ler barra a barra." }, caixa);
     var defs = sv("defs", {}, svg), pad = sv("pattern", { id: "listras", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
-    sv("rect", { width: 5, height: 5, fill: "#E1E5DE" }, pad); sv("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: "#7D8696", "stroke-width": 2 }, pad);
+    sv("rect", { width: 5, height: 5, fill: "#EAE2D3" }, pad); sv("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: "#8A8178", "stroke-width": 2 }, pad);
     for (var v = fundo; v <= topo + 1e-9; v += passo) {
       sv("line", { x1: esq, x2: W - dir, y1: Y(v), y2: Y(v), class: Math.abs(v) < 1e-9 ? "zero" : "grade" }, svg);
       txt(esq - 6, Y(v) + 4, (v > 0 && !opcoes.semSinal ? "+" : "") + num(v) + "%", { "text-anchor": "end" }, svg);
